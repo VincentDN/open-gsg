@@ -1,0 +1,39 @@
+name: Inspect World 1936 source attributes
+on:
+  push:
+    branches: [codex/world1936-source-inspection]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/check-data.cjs
+      - name: Read pinned Natural Earth attributes
+        run: |
+          data_source=https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/10m_cultural
+          curl -fsSL "$data_source/ne_10m_admin_0_countries.dbf" -o /tmp/world-admin0.dbf
+          curl -fsSL "$data_source/ne_10m_admin_1_states_provinces.dbf" -o /tmp/world-admin1.dbf
+          python - <<'PY'
+          import struct
+          def rows(p):
+              b = open(p,'rb').read()
+              n, h, r = struct.unpack_from('<IHH', b, 4)
+              layout, offset = {}, 1
+              for i in range(32,h-1,32):
+                  if b[i] == 13: break
+                  name=b[i:i+11].split(b'\x00')[0].decode().lower()
+                  width=b[i+16]
+                  layout[name]=(offset,offset+width)
+                  offset += width
+              for row in range(n):
+                  record = b[h+row*r:h+(row+1)*r]
+                  yield {name:record[start:end].decode('utf-8',errors='replace').strip() for name,(start,end) in layout.items()}
+          for d in rows('/tmp/world-admin0.dbf'):
+              print('A0|'+ '|'.join(d.get(k,'') for k in ['adm0_a3','iso_a3','admin','geounit']))
+          allowed=set('RUS UKR BLR LTU ROU MDA LVA EST ITA FRA POL KOR PRK CHN TUR DEU JPN MMR MYS FRA SDN'.split())
+          for d in rows('/tmp/world-admin1.dbf'):
+              if d['adm0_a3'] in allowed: print('A1|'+ '|'.join(d.get(k,'') for k in ['adm0_a3','adm1_code','iso_3166_2','name','name_en']))
+          PY
