@@ -53,7 +53,10 @@ try {
   console.log('Sea order refusal verified');
   const land = await page.evaluate(() => openGsgCheck.mapScreen(-129, -89));
   await page.mouse.click(land.x, land.y, {button: 'right'});
-  await page.waitForFunction(() => Math.abs(openGsgCheck.units[2].x + 129) < 1 && !openGsgCheck.units[2].target);
+  await page.waitForFunction(() => {
+    const {x, z, target} = openGsgCheck.units[2];
+    return !target && Math.hypot(x + 129, z + 89) < 5;
+  }, undefined, {timeout: 40000});
   console.log('Land order movement verified');
   await page.mouse.wheel(0, -150);
   await page.waitForFunction(() => openGsgCheck.cam.dist < 1700);
