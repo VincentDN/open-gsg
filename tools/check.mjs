@@ -30,7 +30,7 @@ try {
   const click = async (point, button) => page.mouse.click(point.x, point.y, {button});
   await click(await page.evaluate(() => openGsgCheck.unitScreen(2)), 'left');
   assert.match(await page.locator('#selection').innerText(), /Armia Modlin/);
-  const [land, sea] = await page.evaluate(() => [openGsgCheck.mapScreen(-129, -89), openGsgCheck.mapScreen(-275, -510)]);
+  const [land, sea] = await page.evaluate(() => [openGsgCheck.mapScreen(-129, -89), openGsgCheck.mapScreen(-560, -350)]);
   await click(sea, 'right');
   await page.waitForFunction(() => document.querySelector('#status').textContent === 'No land route');
   await click(land, 'right');
