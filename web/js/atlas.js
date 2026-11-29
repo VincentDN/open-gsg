@@ -1,5 +1,6 @@
 import {loadAtlas} from './atlas-data.js';
 import {attachAtlasLabels} from './labels.js';
+import {attachNationPicker} from './picker.js';
 import {createAtlasView} from './atlas-view.js';
 
 document.title = 'World 1936 | OpenGSG';
@@ -18,6 +19,7 @@ shell.innerHTML = `
   <header class="atlas-header">
     <a class="atlas-brand" href="../">OpenGSG</a>
     <h1>World 1936</h1>
+    <button type="button" id="atlas-change-nation" aria-label="Choose a nation">Choose a nation</button>
     <time datetime="1936-01-01">1 January 1936</time>
     <a href="../docs/game-design.html">Game Design Doc</a>
   </header>
@@ -74,4 +76,5 @@ canvas.addEventListener('keydown', event => {
 for (const button of shell.querySelectorAll('[data-zoom]')) button.addEventListener('click', () => view.zoomAt(+button.dataset.zoom));
 shell.querySelector('#atlas-reset').addEventListener('click', view.reset);
 if (new URLSearchParams(location.search).has('check')) window.openGsgAtlasCheck = {atlas, view, labels};
+attachNationPicker(shell, atlas, view);
 view.onDraw(() => { status.hidden = true; canvas.dataset.ready = 'true'; });

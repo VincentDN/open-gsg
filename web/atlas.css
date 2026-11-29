@@ -15,3 +15,16 @@
 #atlas-hover { position: fixed; z-index: 2; left: 12px; bottom: 12px; padding: 8px 12px; max-width: 47vw; background: #172329e8; pointer-events: none; }
 @media (max-width: 520px) { .atlas-header { gap: 10px; padding-inline: 9px; } .atlas-header h1 { font-size: 16px; } .atlas-header a { font-size: 12px; } .atlas-header time { font-size: 11px; } }
 #atlas-stage .atlas-labels { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#atlas-change-nation, .atlas-picker button { border: 1px solid #8a7451; color: #f4e9d2; background: #24323a; padding: 7px 10px; cursor: pointer; }
+.atlas-picker { color: #f4e9d2; background: #1d2930; border: 1px solid #94784e; width: min(720px, calc(100vw - 40px)); max-height: 78vh; padding: 16px; font: 16px Barlow, system-ui, sans-serif; }
+.atlas-picker::backdrop { background: #0a1018b3; }
+.atlas-picker-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.atlas-picker h2, .atlas-picker h3 { font: 600 25px Oswald, Barlow, sans-serif; margin: 0; }
+.atlas-picker h3 { font-size: 17px; margin: 12px 0 5px; }
+.atlas-picker input { display: block; width: 100%; box-sizing: border-box; margin: 5px 0 10px; background: #0f1d24; border: 1px solid #847451; color: #f4e9d2; font: inherit; padding: 7px; }
+.atlas-picker-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 4px; }
+.atlas-picker-list button { text-align: left; }
+.atlas-picker button:hover { background: #42504c; }
+.atlas-picker [hidden] { display: none !important; }
+.atlas-nation-swatch { display: inline-block; width: 10px; height: 10px; margin-right: 6px; }
+@media (max-width: 520px) { #atlas-change-nation { padding: 5px; font-size: 11px; } }
