@@ -1,4 +1,5 @@
 import {loadAtlas} from './atlas-data.js';
+import {attachAtlasLabels} from './labels.js';
 import {createAtlasView} from './atlas-view.js';
 
 document.title = 'World 1936 | OpenGSG';
@@ -33,6 +34,7 @@ const stage = shell.querySelector('#atlas-stage'), status = shell.querySelector(
 const [atlas] = await Promise.all([loadAtlas(), styled]);
 const view = createAtlasView(stage, atlas);
 const {canvas} = view;
+const labels = attachAtlasLabels(stage, atlas, view);
 const hover = shell.querySelector('#atlas-hover');
 let drag;
 canvas.addEventListener('pointerdown', event => {
@@ -71,5 +73,5 @@ canvas.addEventListener('keydown', event => {
 });
 for (const button of shell.querySelectorAll('[data-zoom]')) button.addEventListener('click', () => view.zoomAt(+button.dataset.zoom));
 shell.querySelector('#atlas-reset').addEventListener('click', view.reset);
-if (new URLSearchParams(location.search).has('check')) window.openGsgAtlasCheck = {atlas, view};
+if (new URLSearchParams(location.search).has('check')) window.openGsgAtlasCheck = {atlas, view, labels};
 view.onDraw(() => { status.hidden = true; canvas.dataset.ready = 'true'; });
