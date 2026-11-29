@@ -92,7 +92,7 @@ Not selectable, coloured by ruler: British India (with today's Pakistan, Banglad
 
 ## 6. Engine changes
 
-Build the demo as a static, buildless folder `web/` (plain ES modules, three.js r169 vendored under MIT with its licence file, no npm at runtime). One `index.html`, a `?scenario=world1936` parameter (default) and `?scenario=poland1936` still working. In T1, Poland is the default until world support lands.
+Build the demo as a static, buildless folder `web/` (plain ES modules, three.js r169 vendored under MIT with its licence file, no npm at runtime). One `index.html`, a `?scenario=world1936` parameter (default) and `?scenario=poland1936` still working. The experience homepage links both demos.
 
 - `world.js`: read `scenario.json` for the projection and grid; decode the two textures with `createImageBitmap(..., {colorSpaceConversion: 'none', premultiplyAlpha: 'none'})`; 16-bit ids; no distance transforms at load.
 - `map.js`: take the coast and nation border distance from the textures; province borders from a neighbour-id test in the shader; a colony shade (ruler colour mixed 35% towards paper); a plane of about 1,024 x 384 segments, or two levels of detail if frame time is above 16 ms on the test machine.

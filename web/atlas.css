@@ -31,3 +31,6 @@
 #atlas-stage .atlas-units { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #atlas-box { position: fixed; z-index: 1; pointer-events: none; border: 1px solid #ffe29f; background: #f8c57739; }
 #atlas-order-status { position: fixed; z-index: 2; top: 62px; left: 12px; padding: 7px 10px; background: #172329e8; pointer-events: none; }
+#atlas-hover { bottom: 45px; }
+.atlas-help { position: fixed; z-index: 2; left: 12px; bottom: 12px; margin: 0; padding: 4px 7px; max-width: min(65vw, 420px); color: #e5d8ba; background: #18232be8; font-size: 12px; line-height: 1.2; pointer-events: none; }
+@media (max-width: 520px) { .atlas-help { max-width: calc(100vw - 185px); } }

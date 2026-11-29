@@ -33,7 +33,10 @@ try {
     }
   });
   await page.route('https://fonts.googleapis.com/**', route => route.fulfill({contentType: 'text/css', body: ''}));
-  await page.goto(`http://127.0.0.1:${server.address().port}/open-gsg/web/?scenario=world1936&check`);
+  const root = `http://127.0.0.1:${server.address().port}/open-gsg/`;
+  await page.goto(root);
+  assert.equal(await page.locator('#demos').getByRole('link', {name: /Play World 1936/}).getAttribute('href'), 'web/?scenario=world1936');
+  await page.goto(root + 'web/?check');
   await page.locator('#atlas-stage canvas[data-ready]').waitFor();
   const checks = await page.evaluate(() => {
     const {atlas, view} = window.openGsgAtlasCheck;

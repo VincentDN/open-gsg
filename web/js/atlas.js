@@ -30,6 +30,7 @@ shell.innerHTML = `
     <button type="button" data-zoom=".6667" aria-label="Zoom out">−</button>
     <button type="button" id="atlas-reset">World view</button>
   </div>
+  <p class="atlas-help" id="atlas-help" hidden>Click to select · Shift-drag to group · Right-click to march</p>
   <output id="atlas-hover" hidden></output>
   <output id="atlas-order-status" role="status" hidden></output>
   <div id="atlas-box" hidden></div>`;
@@ -96,6 +97,9 @@ canvas.addEventListener('keydown', event => {
 for (const button of shell.querySelectorAll('[data-zoom]')) button.addEventListener('click', () => view.zoomAt(+button.dataset.zoom));
 shell.querySelector('#atlas-reset').addEventListener('click', view.reset);
 if (new URLSearchParams(location.search).has('check')) window.openGsgAtlasCheck = {atlas, view, labels, units};
-attachNationPicker(shell, atlas, view, units.setPlayer);
+attachNationPicker(shell, atlas, view, nation => {
+  units.setPlayer(nation);
+  shell.querySelector('#atlas-help').hidden = false;
+});
 view.onDraw(() => { status.hidden = true; canvas.dataset.ready = 'true'; });
 view.requestDraw();
