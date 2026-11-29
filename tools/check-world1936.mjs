@@ -11,7 +11,7 @@ const server = createServer((req, res) => {
   const raw = new URL(req.url, 'http://localhost').pathname, mount = '/open-gsg/';
   if (!raw.startsWith(mount) || raw.includes('..')) return res.writeHead(404).end();
   let path = raw.slice(mount.length);
-  if (path.endsWith('/')) path += 'index.html';
+  if (!path || path.endsWith('/')) path += 'index.html';
   const file = new URL('../' + path, import.meta.url);
   if (!existsSync(file) || !statSync(file).isFile()) return res.writeHead(404).end();
   res.setHeader('Content-Type', mime[path.split('.').at(-1)] || 'application/octet-stream');
