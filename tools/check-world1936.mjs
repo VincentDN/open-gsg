@@ -49,6 +49,11 @@ try {
   await page.waitForFunction(z => window.openGsgAtlasCheck.view.state().zoom > z, checks.initialZoom);
   await page.getByRole('button', {name: 'World view'}).click();
   await page.waitForFunction(z => window.openGsgAtlasCheck.view.state().zoom === z, checks.initialZoom);
+  const labels = await page.evaluate(() => window.openGsgAtlasCheck.labels.visibleLabels());
+  assert(labels.length >= 8, 'Expected readable country labels at world zoom');
+  for (const [i, a] of labels.entries()) {
+    assert(!labels.slice(i + 1).some(b => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top));
+  }
   const frameMs = await page.evaluate(async () => {
     const samples = [];
     for (let i = 0; i < 12; i++) {
@@ -60,7 +65,7 @@ try {
     return samples.sort((a, b) => a - b)[samples.length >> 1];
   });
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({scenario: 'world1936', capitals: checks.names, view: 'pass', medianDrawSubmissionMs: frameMs}));
+  console.log(JSON.stringify({scenario: 'world1936', capitals: checks.names, view: 'pass', labels: labels.length, medianDrawSubmissionMs: frameMs}));
 } finally {
   server.closeAllConnections();
   server.close();
