@@ -40,7 +40,7 @@ const [atlas] = await Promise.all([loadAtlas(), styled]);
 const view = createAtlasView(stage, atlas);
 const {canvas} = view;
 const labels = attachAtlasLabels(stage, atlas, view);
-const units = await attachAtlasUnits(stage, atlas, view, shell.querySelector('#atlas-order-status'));
+const units = await attachAtlasUnits(stage, atlas, view, shell.querySelector('#atlas-order-status'), labels);
 const hover = shell.querySelector('#atlas-hover');
 const box = shell.querySelector('#atlas-box');
 let drag;
