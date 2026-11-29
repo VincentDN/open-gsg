@@ -101,6 +101,13 @@ try {
     if (atlas.hit(...water) !== -1) throw Error('Expected Baltic sea test fixture');
     return [view.screenPoint(u.x, u.z), view.screenPoint(...water), view.screenPoint(target[2], target[3])];
   });
+  assert(await page.evaluate(() => {
+    const {atlas, units} = window.openGsgAtlasCheck;
+    return units.units.every(unit => {
+      const province = atlas.data.provinces[atlas.hit(unit.x, unit.z)];
+      return province && atlas.nations[province[1]].id === unit.id;
+    });
+  }), 'Every army should start on land owned by its nation');
   await page.mouse.click(...start);
   await page.waitForFunction(() => window.openGsgAtlasCheck.units.selection().length === 1);
   await page.mouse.click(...sea, {button: 'right'});
@@ -126,7 +133,14 @@ try {
         const [x, z] = atlas.worldPoint(...point);
         view.flyTo(x, z, .9);
       }, point);
-      await page.waitForFunction(() => Math.abs(window.openGsgAtlasCheck.view.state().zoom - .9) < .001);
+      await page.waitForFunction(point => {
+        const {atlas, view} = window.openGsgAtlasCheck, {bounds} = atlas, state = view.state();
+        const [x, z] = atlas.worldPoint(...point);
+        const dx = innerWidth / 1.8, dz = innerHeight / 1.8;
+        const cx = Math.max(bounds.left + dx, Math.min(bounds.right - dx, x));
+        const cz = Math.max(bounds.top + dz, Math.min(bounds.bottom - dz, z));
+        return Math.abs(state.zoom - .9) < .001 && Math.hypot(state.x - cx, state.z - cz) < 1;
+      }, point);
       await page.screenshot({path: join(screenshots, name + '.png')});
     }
   }
