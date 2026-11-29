@@ -13,6 +13,7 @@ Pre-production. The engine will be split out of the WW2044: Total War vertical s
 - [`docs/PLAN.md`](docs/PLAN.md): the plan (how AI modding works, the repository, deployment, steps).
 - [`data/scenarios/poland1936/`](data/scenarios/poland1936/): the first base scenario, Poland on 1 January 1936 with the real interwar borders.
 - [`tools/bake-poland1936.cjs`](tools/bake-poland1936.cjs): rebuilds that scenario's map from open data.
+- [`docs/WORLD-1936-PLAN.md`](docs/WORLD-1936-PLAN.md): the plan for the 1936 world map demo (pick any nation, move armies).
 - [`data/SOURCES.md`](data/SOURCES.md): where the base data comes from, and the attribution it needs.
 
 ## Licences
