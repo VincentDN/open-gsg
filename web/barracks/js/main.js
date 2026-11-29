@@ -2,7 +2,7 @@
 import * as T from 'three';
 import { buildScene } from './scene.js';
 import { loadSoldiers } from './soldiers.js';
-import { armyVet, loadSave, writeSave } from '../../battle/js/save.js';
+import { armyVet, loadSave, storageKey, writeSave } from '../../battle/js/save.js';
 import { splitXp, vetStars } from '../../battle/js/veterancy.js';
 
 const $ = (id) => document.getElementById(id);
@@ -37,7 +37,7 @@ const DEMO_SECTIONS = [
   { group: 'Weapon teams', name: 'Mortar Team', icon: 'i-field-gun', blurb: 'Indirect fire from behind the hedge. Smoke on request.', men: [['Cpl. B. Hale', 4, 0.7, 'tempest'], ['Pte. N. Ruiz', 2, 0.3, 'tempest'], ['Pte. O. Mercer', 1, 0.6, 'nomad']] },
   { group: 'Weapon teams', name: 'Anti-tank Team', icon: 'i-missile-launcher', blurb: 'Waits for the armour to show its flank. One good shot is enough.', men: [['Sgt. W. Achterberg', 8, 0.45, 'raptor'], ['Cpl. F. Moreau', 5, 0.1, 'smg'], ['Pte. G. Ivers', 2, 0.85, 'smg']] },
 ];
-const DEMO_KEY = 'opengsg.barracks.demo.v1';
+const DEMO_KEY = storageKey('opengsg.barracks.demo.v1');
 const armyId = new URLSearchParams(location.search).get('army');
 const campaign = armyId ? loadSave() : null;
 const army = campaign?.armies[armyId];

@@ -26,3 +26,6 @@ Pre-production. The engine will be split out of the WW2044: Total War vertical s
 ## Hosting
 
 GitHub Pages publishes the experience homepage, playable scenarios and game design document through the **Deploy GitHub Pages** workflow. To enable the site, select **GitHub Actions** under **Settings → Pages → Build and deployment**.
+
+- [Production](https://vincentdn.github.io/open-gsg/) publishes the `main` branch.
+- [Beta](https://vincentdn.github.io/open-gsg/beta/) publishes the `beta` branch. A push to either branch rebuilds both channels from their current commits. Each channel has separate browser campaign and Barracks saves.

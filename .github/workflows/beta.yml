@@ -1,0 +1,15 @@
+name: Update OpenGSG beta
+
+on:
+  push:
+    branches: [beta]
+
+permissions: {}
+
+jobs:
+  signal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Request a Pages rebuild from main
+        run: echo "Beta branch updated"

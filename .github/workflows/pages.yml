@@ -3,32 +3,22 @@ name: Deploy GitHub Pages
 on:
   push:
     branches: [main]
-    paths:
-      - .github/workflows/pages.yml
-      - index.html
-      - site.css
-      - assets/**
-      - web/**
-      - tools/prepare-assets.mjs
-      - tools/check.mjs
-      - docs/game-design.html
-      - docs/PLAN.md
-      - data/**
-      - DATA-LICENSE.md
-      - LICENSE
+  workflow_run:
+    workflows: [Update OpenGSG beta]
+    branches: [beta]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: github-pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   verify:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -36,6 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.event_name == 'workflow_run' && 'refs/heads/beta' || 'refs/heads/main' }}
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -43,36 +34,59 @@ jobs:
       - name: Prepare licensed demo assets
         run: node tools/prepare-assets.mjs
       - name: Verify gameplay in Chromium
+        env:
+          OPEN_GSG_CHECK_CHANNEL: ${{ github.event_name == 'workflow_run' && 'beta' || 'main' }}
         run: |
           npm install --no-save --no-package-lock playwright@1.58.2
           npx playwright install chromium
           timeout 215s node tools/check.mjs
-  deploy:
+  stage:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
+          path: production
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/heads/beta
+          path: preview
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Stage production and beta
+        shell: bash
+        run: |
+          stage() (
+            cd "$1"
+            local destination="$2" channel="$3"
+            node tools/prepare-assets.mjs
+            mkdir -p "$destination/docs" "$destination/data"
+            cp index.html site.css DATA-LICENSE.md LICENSE "$destination/"
+            cp -R assets web "$destination/"
+            cp docs/game-design.html docs/PLAN.md "$destination/docs/"
+            cp -R data/. "$destination/data/"
+            printf 'OpenGSG %s %s\n' "$channel" "$(git rev-parse HEAD)" > "$destination/build.txt"
+          )
+          stage production "$GITHUB_WORKSPACE/_site" main
+          stage preview "$GITHUB_WORKSPACE/_site/beta" beta
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: stage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/configure-pages@v5
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Prepare licensed demo assets
-        run: node tools/prepare-assets.mjs
-      - name: Stage static site
-        run: |
-          mkdir -p _site/docs _site/data/scenarios/poland1936
-          cp index.html site.css DATA-LICENSE.md LICENSE _site/
-          cp -R assets web _site/
-          cp docs/game-design.html docs/PLAN.md _site/docs/
-          cp data/SOURCES.md _site/data/
-          cp data/scenarios/poland1936/{scenario.json,poland1936.json,poland1936.webp} _site/data/scenarios/poland1936/
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4

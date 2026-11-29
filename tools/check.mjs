@@ -9,8 +9,12 @@ const mime = {
   svg: 'image/svg+xml', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg',
   ogg: 'audio/ogg', mp3: 'audio/mpeg', bin: 'application/octet-stream',
 };
+const beta = process.env.OPEN_GSG_CHECK_CHANNEL === 'beta';
+const mount = beta ? '/open-gsg/beta/' : '/open-gsg/';
 const server = createServer((req, res) => {
-  let path = new URL(req.url, 'http://localhost').pathname.replace(/^\/open-gsg(?=\/)/, '');
+  const requestPath = new URL(req.url, 'http://localhost').pathname;
+  if (!requestPath.startsWith(mount)) return res.writeHead(404).end();
+  let path = requestPath.slice(mount.length - 1);
   if (path.endsWith('/')) path += 'index.html';
   if (!/^\/[\w./-]+$/.test(path) || path.includes('..')) return res.writeHead(404).end();
   const url = new URL('..' + path, import.meta.url);
@@ -34,7 +38,7 @@ try {
     if (response.url().includes('/open-gsg/') && response.status() >= 400) failedAssets.push(response.url());
   });
   await page.route('https://fonts.googleapis.com/**', route => route.fulfill({contentType: 'text/css', body: ''}));
-  const url = `http://127.0.0.1:${server.address().port}/open-gsg/`;
+  const url = `http://127.0.0.1:${server.address().port}${mount}`;
   await page.goto(url);
   assert.equal(await page.locator('link[rel=icon]').getAttribute('href'), 'assets/favicon.svg');
   await page.goto(url + 'web/?scenario=poland1936&check');
@@ -74,6 +78,10 @@ try {
   await page.locator('[data-kit="tempest"]').click();
   await page.locator('#buy').click();
   assert.equal(Number((await page.locator('#bonds').textContent()).replaceAll(',', '')), bonds - 900);
+  const keys = await page.evaluate(() => Object.keys(localStorage));
+  const save = 'opengsg.poland1936.campaign.v1';
+  assert(keys.includes(beta ? 'beta.' + save : save));
+  assert(!keys.includes(beta ? save : 'beta.' + save));
   console.log('Barracks spending and save persistence verified');
   await page.goto(url + 'web/?check');
   await page.locator('#go').click();

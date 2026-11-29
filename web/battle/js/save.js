@@ -2,7 +2,10 @@
 // Implemented now (small, and every later milestone depends on it).
 import {sectionStars, splitXp} from './veterancy.js';
 
-export const KEY = 'opengsg.poland1936.campaign.v1';
+const siteRoot = new URL('../../../', import.meta.url);
+const savePrefix = siteRoot.pathname.endsWith('/beta/') ? 'beta.' : '';
+export const storageKey = key => savePrefix + key;
+export const KEY = storageKey('opengsg.poland1936.campaign.v1');
 export const VERSION = 1;
 export const slug = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
