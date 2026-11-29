@@ -1,0 +1,22 @@
+name: Render World 1936 contact sheet
+on:
+  push:
+    branches: [codex/world1936-visual-review]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save --no-package-lock playwright@1.58.2
+      - run: npx playwright install chromium
+      - run: node tools/check-world1936.mjs
+        env:
+          ATLAS_SCREENSHOT_DIR: ${{ runner.temp }}/regions
+      - name: Prepare review contact sheet
+        run: |
+          command -v montage || { sudo apt-get update -qq && sudo apt-get install -y imagemagick; }
+          montage "$RUNNER_TEMP"/regions/*.png -thumbnail 400x235 -geometry +3+3 -tile 2x -background '#263439' -quality 76 "$RUNNER_TEMP/world1936-review.jpg"
+          base64 -w 180 "$RUNNER_TEMP/world1936-review.jpg" | sed 's/^/ATLAS_REVIEW|/'
