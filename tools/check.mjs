@@ -28,6 +28,7 @@ try {
   const errors = [];
   const failedAssets = [];
   page.on('pageerror', error => { errors.push(error.message); console.error(error); });
+  page.on('console', msg => { if (msg.type() === 'error') console.error(msg.text()); });
   page.on('response', response => {
     if (response.url().includes('/open-gsg/') && response.status() >= 400) failedAssets.push(response.url());
   });

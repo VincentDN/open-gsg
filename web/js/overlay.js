@@ -3,8 +3,7 @@
 import * as T from 'three';
 import {WORLD, PROVINCES, NATIONS, RIVERS, nationAt, lonlat, sampleGrid} from './world.js';
 
-const W = 4096, H = Math.round((W * WORLD.d) / WORLD.w), K = W / WORLD.w;
-const px = x => (x + WORLD.w / 2) * K, pz = z => (z + WORLD.d / 2) * K;
+const W = 4096;
 
 // Baltic shipping lanes in 1936 (lon, lat): Gdynia and Danzig to the Sound, to Stockholm and to Königsberg, Stettin and Memel.
 const LANES = [
@@ -15,9 +14,9 @@ const LANES = [
   [[21.08, 55.72], [20.4, 55.75], [19.6, 55.5], [19.1, 55.6]],
   [[10.2, 54.42], [10.9, 54.5], [11.6, 54.5], [12.4, 54.55], [13.3, 54.75], [14.4, 55.15]],
   [[21.0, 56.52], [20.4, 56.4], [19.4, 55.9]],
-].map(l => l.map(([lo, la]) => lonlat(lo, la)));
+];
 
-function curve(g, pts, tension = 0.5) {
+function curve(g, pts, px, pz, tension = 0.5) {
   g.moveTo(px(pts[0][0]), pz(pts[0][1]));
   for (let i = 0; i < pts.length - 1; i++) {
     const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
@@ -27,7 +26,7 @@ function curve(g, pts, tension = 0.5) {
   }
 }
 
-function rivers(g) {
+function rivers(g, px, pz) {
   g.lineCap = g.lineJoin = 'round';
   for (const [w, pts] of RIVERS) {
     g.beginPath();
@@ -66,7 +65,7 @@ function arcText(g, text, x, y, angle, size, bend) {
   g.restore();
 }
 
-function nationLabels(g, grid) {
+function nationLabels(g, grid, px, pz, scale) {
   // biggest connected piece of each nation on a coarse grid, then its centre and long axis
   const C = 240, R = Math.round((C * WORLD.d) / WORLD.w), owner = new Int16Array(C * R).fill(-1);
   const at = (i, j) => [-WORLD.w / 2 + ((i + 0.5) * WORLD.w) / C, -WORLD.d / 2 + ((j + 0.5) * WORLD.d) / R];
@@ -102,7 +101,7 @@ function nationLabels(g, grid) {
       if (ang > Math.PI / 2) ang -= Math.PI; if (ang < -Math.PI / 2) ang += Math.PI;
       const len = 2.4 * Math.sqrt((sxx * Math.cos(ang) ** 2 + szz * Math.sin(ang) ** 2 + 2 * sxz * Math.sin(ang) * Math.cos(ang)) / cells.length);
       const name = (+n === 1 && mx > 0 ? 'East Prussia' : NATIONS[n].name).toUpperCase();
-      const size = Math.max(26, Math.min(120, ((len * K) / name.length) * 1.15));
+      const size = Math.max(26, Math.min(120, ((len * scale) / name.length) * 1.15));
       arcText(g, name, px(mx), pz(mz), ang, size, 0.12);
     }
   }
@@ -110,17 +109,20 @@ function nationLabels(g, grid) {
 
 /** Draw the overlay; `parts` picks layers (the PSD export draws them one at a time). */
 export async function buildOverlay(grid, parts = ['rivers', 'lanes', 'markers', 'names', 'nations']) {
+  const scale = W / WORLD.w;
+  const px = x => (x + WORLD.w / 2) * scale;
+  const pz = z => (z + WORLD.d / 2) * scale;
   const on = k => parts.includes(k);
   try { await Promise.all([document.fonts.load('600 40px Oswald'), document.fonts.load('20px "Special Elite"'), document.fonts.load('30px "Special Elite"')]); } catch {}
   const cv = document.createElement('canvas');
-  cv.width = W; cv.height = H;
+  cv.width = W; cv.height = Math.round(WORLD.d * scale);
   const g = cv.getContext('2d');
-  if (on('rivers')) rivers(g);
+  if (on('rivers')) rivers(g, px, pz);
   // trade routes
   g.setLineDash([18, 13]);
   g.lineCap = 'round';
   for (const r of on('lanes') ? LANES : []) {
-    g.beginPath(); curve(g, r);
+    g.beginPath(); curve(g, r.map(([lon, lat]) => lonlat(lon, lat)), px, pz);
     g.strokeStyle = 'rgba(20,28,36,.3)'; g.lineWidth = 6; g.stroke();
     g.strokeStyle = 'rgba(238,240,234,.85)'; g.lineWidth = 3.4; g.stroke();
   }
@@ -137,7 +139,7 @@ export async function buildOverlay(grid, parts = ['rivers', 'lanes', 'markers', 
     g.lineWidth = 4; g.strokeStyle = 'rgba(15,18,17,.6)'; g.strokeText(p.name.toUpperCase(), x + r + 4, y - 1);
     g.fillStyle = '#efe9d8'; g.fillText(p.name.toUpperCase(), x + r + 4, y - 1);
   }
-  if (on('nations')) nationLabels(g, grid);
+  if (on('nations')) nationLabels(g, grid, px, pz, scale);
   const tex = new T.CanvasTexture(cv);
   tex.anisotropy = 8;
   tex.generateMipmaps = true;
