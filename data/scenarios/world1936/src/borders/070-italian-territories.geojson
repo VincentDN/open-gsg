@@ -1,0 +1,10 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {"type":"Feature","properties":{"nation_id":"ITA","source":"https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~36500~1201055:Europe-Politique-","note":"Istria and the Italian side of the Julian March.","admin0":["SVN","HRV"]},"geometry":{"type":"Polygon","coordinates":[[[13.42,46.53],[13.07,45.6],[13.59,44.57],[14.35,44.6],[14.65,45.42],[14.27,45.89],[14.24,46.32],[13.93,46.5],[13.42,46.53]]]}},
+    {"type":"Feature","properties":{"nation_id":"ITA","source":"https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~36500~1201055:Europe-Politique-","note":"Fiume and its immediate Italian hinterland.","admin0":["HRV"]},"geometry":{"type":"Polygon","coordinates":[[[14.25,45.22],[14.55,45.22],[14.57,45.38],[14.51,45.5],[14.3,45.43],[14.25,45.22]]]}},
+    {"type":"Feature","properties":{"nation_id":"ITA","source":"https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~36500~1201055:Europe-Politique-","note":"Zara enclave. Drawn large enough to sample at world-grid scale.","admin0":["HRV"]},"geometry":{"type":"Polygon","coordinates":[[[15.12,44.05],[15.32,44.04],[15.35,44.17],[15.18,44.22],[15.12,44.05]]]}},
+    {"type":"Feature","properties":{"nation_id":"IDO","source":"https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~36500~1201055:Europe-Politique-","note":"Italian Dodecanese, with modern Greek land used as a coast mask.","admin0":["GRC"]},"geometry":{"type":"Polygon","coordinates":[[[26.7,35.27],[28.62,35.31],[28.55,37.6],[27.3,37.75],[26.62,37.35],[26.62,36.53],[26.17,35.75],[26.7,35.27]]]}},
+    {"type":"Feature","properties":{"nation_id":"IDO","source":"https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~36500~1201055:Europe-Politique-","note":"Castelrosso (Kastellorizo).","admin0":["GRC"]},"geometry":{"type":"Polygon","coordinates":[[[29.44,36.08],[29.7,36.08],[29.7,36.22],[29.44,36.22],[29.44,36.08]]]}}
+  ]
+}

@@ -84,6 +84,8 @@ Not selectable, coloured by ruler: British India (with today's Pakistan, Banglad
    - Aden and its protectorate apart from Yemen; Kuwait, Bahrain, Qatar and the Trucial States as British protectorates.
    - Gran Chaco and Ecuador-Peru: use today's lines and mark them approximate in `SOURCES.md` (both were disputed in 1936).
 
+**Overlay order:** read the numbered GeoJSON files in lexical order and each feature in file order. Use `properties.admin0` to clip to the original Natural Earth land ownership and optional `properties.from` to restrict the currently assigned nation. `outside: true` applies the feature outside its polygon within that clip. Features with null geometry document a retained baseline.
+
 **Rights:** Natural Earth is public domain and Terrain Tiles need the attribution already in `data/SOURCES.md`. Do **not** import geometry from historical border datasets: aourednik/historical-basemaps is GPL-3.0 and CShapes 2.0 is non-commercial, so neither fits CC BY 4.0 base data. They may be opened side by side as a visual cross-check only. Hand-drawn polygons are original work. Wikipedia and Wikimedia maps are for reading only, too. Anything with unclear terms goes to Vincent for review before it is used.
 
 **Accuracy:** good enough to read correctly at the 10 km grid. Every approximation goes in `data/SOURCES.md`. Contested or sensitive borders get a neutral note there, not an opinion.

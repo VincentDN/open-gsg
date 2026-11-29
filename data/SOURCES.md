@@ -23,4 +23,11 @@ Base data in `data/` is CC BY 4.0 (see `DATA-LICENSE.md`). The third-party input
 - Bhutan has a selectable entry because it has a distinct country polygon at this scale. The capital marker is at Punakha. The omitted European microstates are grouped with neighboring countries for rasterization. Antarctica receives the explicit `EXCLUDED` marker.
 - Natural Earth reflects modern administrative geography. The admin-1 assignments are coarse starting points for the dated frontier overrides. This includes the Riga and Vilnius frontiers, the Dniester, and Manchukuo. Tiny modern base areas and disputed features are assigned for map continuity. These choices are scenario approximations.
 
+### World 1936 frontier overrides
+
+The files in [the frontier directory](scenarios/world1936/src/borders/) give the source for each adjustment. Coordinates are original simplified approximations for the scenario grid. The Poland files reuse this project's hand-digitized lines. Regional references include a [1936 European atlas](https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~36500~1201055:Europe-Politique-), the [1936 Japan-Manchoukuo Year Book map](https://www.rcin.org.pl/dlibra/publication/225405/edition/219024), [colonial Africa maps](https://sahistory.org.za/sites/default/files/archive-files3/john_iliffe_africans_the_history_of_a_continentbookos.org_.pdf), and [India Office correspondence and maps](https://www.qdl.qa/en/archive/81055_vdc_100000000555.0x00029b).
+
+- Thin enclaves, islands, and frontier strips can gain or lose a grid cell. This particularly affects Fiume, Zara, Tangier, Narva and parts of the colonial mandates. Inspect them in the rendered map during the accuracy pass.
+- The Arabian protectorate boundaries and the East Asian inland divisions are generalized. The South American entries document the roadmap's approximation for Gran Chaco and Ecuador–Peru using modern geometry.
+
 Add a row here for every new third-party input. Only data whose terms allow publishing goes in this repository.

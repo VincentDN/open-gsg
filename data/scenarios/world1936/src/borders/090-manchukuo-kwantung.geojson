@@ -1,0 +1,8 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {"type":"Feature","properties":{"nation_id":"MAN","source":"https://www.rcin.org.pl/dlibra/publication/225405/edition/219024","note":"Rehe (Jehol) west of the modern Liaoning border.","admin0":["CHN"]},"geometry":{"type":"Polygon","coordinates":[[[116.6,41.07],[117.23,40.88],[118.04,40.38],[119.72,40.31],[120.68,40.75],[121.15,41.45],[120.3,42.21],[119.79,43.36],[117.67,43.68],[116.32,42.86],[116.6,41.07]]]}},
+    {"type":"Feature","properties":{"nation_id":"MAN","source":"https://www.rcin.org.pl/dlibra/publication/225405/edition/219024","note":"Hulunbuir west of modern Heilongjiang.","admin0":["CHN"]},"geometry":{"type":"Polygon","coordinates":[[[115.1,47.55],[117.95,47.27],[120.62,47.27],[123.15,47.78],[124.32,49.8],[124.12,53.71],[119.6,53.72],[115.5,50.29],[115.1,47.55]]]}},
+    {"type":"Feature","properties":{"nation_id":"KWA","source":"https://www.rcin.org.pl/dlibra/publication/225405/edition/219024","note":"Japanese Kwantung lease around Port Arthur and Dairen.","admin0":["CHN"]},"geometry":{"type":"Polygon","coordinates":[[[120.84,38.61],[121.98,38.58],[122.12,39.26],[121.74,39.38],[121.03,39.12],[120.84,38.61]]]}}
+  ]
+}

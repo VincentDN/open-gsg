@@ -1,0 +1,6 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {"type":"Feature","properties":{"nation_id":"BSO","source":"https://sahistory.org.za/sites/default/files/archive-files3/john_iliffe_africans_the_history_of_a_continentbookos.org_.pdf","note":"British Somaliland, within the modern Somali coastline mask.","admin0":["SOM","SOL"]},"geometry":{"type":"Polygon","coordinates":[[[42.5,10.92],[43.48,9.24],[44.48,8.96],[46.93,8.02],[48.99,8.02],[49.11,9.91],[49.13,11.55],[47.81,11.86],[42.48,12.14],[42.5,10.92]]]}}
+  ]
+}
