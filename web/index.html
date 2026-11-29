@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenGSG | Poland 1936</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;700&family=Oswald:wght@600&display=swap">
+<style>
+  :root { color-scheme: dark; font: 16px Barlow, sans-serif; background: #0c0e0e; color: #efe9d8; }
+  body { margin: 0; overflow: hidden; }
+  canvas { display: block; touch-action: none; cursor: grab; }
+  canvas.dragging { cursor: grabbing; }
+  h1 { font: 600 1.45rem Oswald, sans-serif; margin: 0; }
+  p { margin: .3rem 0 0; }
+  header, #selection, #tip, #status { position: fixed; background: #151918ed; border: 1px solid #60685f; padding: .65rem .9rem; pointer-events: none; }
+  header { top: .8rem; left: .8rem; }
+  #selection { bottom: .8rem; left: .8rem; }
+  #status { bottom: .8rem; right: .8rem; }
+  #tip { font-size: .85rem; }
+  #box { position: fixed; border: 1px solid #f2c46b; background: #f2c46b26; pointer-events: none; }
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<main id="stage" aria-label="Strategic map"></main>
+<header><h1>OpenGSG</h1><p id="scenario">Poland, 1 January 1936</p><p>Drag to pan · Scroll to zoom · Shift-drag to select · Right-click to move</p></header>
+<div id="selection" hidden></div>
+<div id="box" hidden></div>
+<div id="tip" hidden></div>
+<div id="status" role="status">Loading map…</div>
+<script type="module">
+  import('./js/main.js').catch(error => {
+    document.getElementById('status').textContent = error.message;
+    console.error(error);
+  });
+</script>
