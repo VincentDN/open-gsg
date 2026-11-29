@@ -1,0 +1,51 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/pages.yml
+      - index.html
+      - site.css
+      - assets/**
+      - web/**
+      - docs/game-design.html
+      - docs/PLAN.md
+      - data/**
+      - DATA-LICENSE.md
+      - LICENSE
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - name: Stage static site
+        run: |
+          mkdir -p _site/docs _site/data/scenarios/poland1936
+          cp index.html site.css DATA-LICENSE.md LICENSE _site/
+          cp -R assets web _site/
+          cp docs/game-design.html docs/PLAN.md _site/docs/
+          cp data/SOURCES.md _site/data/
+          cp data/scenarios/poland1936/{scenario.json,poland1936.json,poland1936.webp} _site/data/scenarios/poland1936/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -25,4 +25,4 @@ Pre-production. The engine will be split out of the WW2044: Total War vertical s
 
 ## Hosting
 
-Planned: Cloudflare Pages, with a preview URL for every pull request so mods can be reviewed before merge.
+GitHub Pages publishes the experience homepage, playable scenarios and game design document through the **Deploy GitHub Pages** workflow. To enable the site, select **GitHub Actions** under **Settings → Pages → Build and deployment**.

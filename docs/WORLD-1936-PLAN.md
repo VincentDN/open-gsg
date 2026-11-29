@@ -125,7 +125,7 @@ One pull request each, in this order. "Reads" lists the only files to open. Data
 | T7 | Labels and rivers layer | `web/js/overlay.js`, section 6 | `web/js/labels.js` | Names readable at every zoom, no overlap at world zoom |
 | T8 | Nation picker and fly-to | section 6 | `web/js/picker.js`, `web/index.html` | Picking any selectable nation works |
 | T9 | Armies, routes and the full check | sections 6 to 8 | `units.json`, `tools/make-units-1936.cjs`, `web/js/route.js`, `tools/check.mjs` | Every check in section 8 passes; accuracy screenshots reviewed, fixes go back to T3 or T4 files |
-| T10 | Publish | the site repo's `AGENTS.md` | vincentdenil-site `/projects/open-gsg/world-1936/` | Linked from `/projects/`, `noindex` and `seo_hidden`, Cloudflare Pages check green |
+| T10 | Publish the world demo | GitHub Pages workflow and experience homepage | OpenGSG experience homepage | World 1936 is linked from the homepage and opens on GitHub Pages |
 
 T2, T3 and T4 can run in parallel with T1. T5 needs T2 to T4. T6 needs T1 and T5.
 
@@ -142,6 +142,6 @@ T2, T3 and T4 can run in parallel with T1. T5 needs T2 to T4. T6 needs T1 and T5
 
 ## 11. Open decisions for Vincent
 
-1. **Hosting:** the demo is first published as a link-only page on vincentdenil.com (T10). A separate Cloudflare Pages project for this repository, at `opengsg.vincentdenil.com`, needs Vincent to connect it in the Cloudflare dashboard.
+1. **Hosting (decided):** use this repository’s GitHub Pages site for now. The experience homepage links to the playable demos and the game design document. A separate domain or link from vincentdenil.com can be considered later.
 2. **Grid size:** 4096 x 1536 keeps the download small but makes Poland coarser than in the slice. Doubling it to 8192 x 3072 means tiled textures and about four times the data. Start small; decide after T6.
 3. **Colonies:** not selectable in the demo. Making them selectable later is a data change (`selectable: true`), not an engine change.

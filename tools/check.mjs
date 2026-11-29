@@ -5,10 +5,10 @@ import {createRequire} from 'node:module';
 import {once} from 'node:events';
 
 const {chromium} = createRequire(import.meta.url)('playwright');
-const mime = {html: 'text/html', js: 'text/javascript', json: 'application/json', webp: 'image/webp'};
+const mime = {html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp'};
 const server = createServer((req, res) => {
   const path = new URL(req.url, 'http://localhost').pathname;
-  if (!/^\/(web|data\/scenarios\/poland1936)\/[\w./-]+$/.test(path) || path.includes('..')) return res.writeHead(404).end();
+  if (path !== '/site.css' && (!/^\/(web|data\/scenarios\/poland1936)\/[\w./-]+$/.test(path) || path.includes('..'))) return res.writeHead(404).end();
   const url = new URL('..' + path, import.meta.url);
   const type = mime[path.split('.').at(-1)];
   if (!type || !existsSync(url)) return res.writeHead(404).end();

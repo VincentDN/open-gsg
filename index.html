@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="OpenGSG is an open-source grand strategy engine for the browser. Play the Poland 1936 demo and read the game design document.">
+  <meta name="theme-color" content="#121817">
+  <title>OpenGSG | Grand strategy in your browser</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Oswald:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./" aria-current="page">OpenGSG</a>
+    <nav aria-label="Main navigation">
+      <a href="docs/game-design.html">Game Design Doc</a>
+      <a class="button" href="#demos">Play for Free</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="shell hero-layout">
+        <div class="hero-copy">
+          <h1>Grand strategy<br>in your browser</h1>
+          <p>OpenGSG is an open-source engine for historical and alternate-history scenarios. Start in Poland on 1 January 1936.</p>
+          <a class="button" href="web/?scenario=poland1936">Play Poland 1936 <span aria-hidden="true">↗</span></a>
+        </div>
+        <figure class="map-preview">
+          <img src="assets/poland-1936.jpg" width="1280" height="720" alt="OpenGSG’s 1936 map of Poland and its neighbors with colored borders and army counters" fetchpriority="high">
+          <figcaption>Poland · 1 January 1936</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="shell demos" id="demos" aria-labelledby="demos-heading">
+      <h2 id="demos-heading">Playable demos</h2>
+      <article class="demo-card">
+        <div>
+          <h3>Poland 1936</h3>
+          <p>Explore the interwar borders of Central and Eastern Europe, select Polish armies, and give them march orders.</p>
+        </div>
+        <a class="button" href="web/?scenario=poland1936">Play for Free <span aria-hidden="true">↗</span></a>
+      </article>
+      <p class="next-scenario">In development · World 1936</p>
+    </section>
+  </main>
+
+  <footer class="shell site-footer">
+    <span>OpenGSG</span>
+    <a href="data/SOURCES.md">Map sources</a>
+    <a href="DATA-LICENSE.md">Data license</a>
+  </footer>
+</body>
+</html>

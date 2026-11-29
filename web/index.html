@@ -4,6 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenGSG | Poland 1936</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;700&family=Oswald:wght@600&display=swap">
+<link rel="stylesheet" href="../site.css">
 <style>
   :root { color-scheme: dark; font: 16px Barlow, sans-serif; background: #0c0e0e; color: #efe9d8; }
   body { margin: 0; overflow: hidden; }
@@ -11,16 +12,25 @@
   canvas.dragging { cursor: grabbing; }
   h1 { font: 600 1.45rem Oswald, sans-serif; margin: 0; }
   p { margin: .3rem 0 0; }
-  header, #selection, #tip, #status { position: fixed; background: #151918ed; border: 1px solid #60685f; padding: .65rem .9rem; pointer-events: none; }
-  header { top: .8rem; left: .8rem; }
+  .game-info, #selection, #tip, #status { position: fixed; background: #151918ed; border: 1px solid #60685f; padding: .65rem .9rem; pointer-events: none; }
+  .game-info { top: 4.6rem; left: .8rem; }
   #selection { bottom: .8rem; left: .8rem; }
+  @media (max-width: 540px) { .game-info { max-width: calc(100% - 1.6rem); } }
   #status { bottom: .8rem; right: .8rem; }
   #tip { font-size: .85rem; }
   #box { position: fixed; border: 1px solid #f2c46b; background: #f2c46b26; pointer-events: none; }
 </style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+<body class="game">
+<header class="site-header">
+  <a class="brand" href="../">OpenGSG</a>
+  <nav aria-label="Main navigation">
+    <a href="../docs/game-design.html">Game Design Doc</a>
+    <a class="button" href="../#demos">Play for Free</a>
+  </nav>
+</header>
 <main id="stage" aria-label="Strategic map"></main>
-<header><h1>OpenGSG</h1><p id="scenario">Poland, 1 January 1936</p><p>Drag to pan · Scroll to zoom · Shift-drag to select · Right-click to move</p></header>
+<section class="game-info"><h1 id="scenario">Poland, 1 January 1936</h1><p>Drag to pan · Scroll to zoom · Shift-drag to select · Right-click to move</p></section>
 <div id="selection" hidden></div>
 <div id="box" hidden></div>
 <div id="tip" hidden></div>
