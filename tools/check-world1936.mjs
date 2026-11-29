@@ -11,7 +11,7 @@ const server = createServer((req, res) => {
   const raw = new URL(req.url, 'http://localhost').pathname, mount = '/open-gsg/';
   if (!raw.startsWith(mount) || raw.includes('..')) return res.writeHead(404).end();
   let path = raw.slice(mount.length);
-  if (path.endsWith('/')) path += 'index.html';
+  if (!path || path.endsWith('/')) path += 'index.html';
   const file = new URL('../' + path, import.meta.url);
   if (!existsSync(file) || !statSync(file).isFile()) return res.writeHead(404).end();
   res.setHeader('Content-Type', mime[path.split('.').at(-1)] || 'application/octet-stream');
@@ -33,7 +33,10 @@ try {
     }
   });
   await page.route('https://fonts.googleapis.com/**', route => route.fulfill({contentType: 'text/css', body: ''}));
-  await page.goto(`http://127.0.0.1:${server.address().port}/open-gsg/web/?scenario=world1936&check`);
+  const root = `http://127.0.0.1:${server.address().port}/open-gsg/`;
+  await page.goto(root);
+  assert.equal(await page.locator('#demos').getByRole('link', {name: /Play World 1936/}).getAttribute('href'), 'web/?scenario=world1936');
+  await page.goto(root + 'web/?check');
   await page.locator('#atlas-stage canvas[data-ready]').waitFor();
   const checks = await page.evaluate(() => {
     const {atlas, view} = window.openGsgAtlasCheck;
@@ -146,6 +149,30 @@ try {
       await page.screenshot({path: join(screenshots, name + '.png')});
     }
   }
+  await page.setViewportSize({width: 1280, height: 720});
+  await page.getByRole('button', {name: 'World view'}).click();
+  const drawMs = await page.evaluate(async () => {
+    const {atlas, view} = window.openGsgAtlasCheck;
+    const gl = view.canvas.getContext('webgl2');
+    async function median() {
+      const samples = [];
+      for (let i = 0; i < 10; i++) {
+        await new Promise(requestAnimationFrame);
+        gl.finish();
+        const start = performance.now();
+        view.draw();
+        gl.finish();
+        samples.push(performance.now() - start);
+      }
+      return samples.sort((a, b) => a - b)[5];
+    }
+    const world = await median();
+    const [, , x, z] = atlas.data.provinces[atlas.data.capitals.POL];
+    view.flyTo(x, z, 4.5);
+    while (view.state().zoom < 4.49) await new Promise(requestAnimationFrame);
+    return {world, province: await median()};
+  });
+  console.log(JSON.stringify({viewport: '1280x720', completedDrawMs: drawMs}));
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({scenario: 'world1936', capitals: checks.names, view: 'pass', route: 'land cross-border and sea refusal passed', labels: labels.length, medianDrawSubmissionMs: frameMs}));
 } finally {

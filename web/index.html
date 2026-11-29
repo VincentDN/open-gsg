@@ -107,7 +107,8 @@
   </div>
 </div>
 <script type="module">
-  const world = new URLSearchParams(location.search).get('scenario') === 'world1936';
+  const scenario = new URLSearchParams(location.search).get('scenario') ?? 'world1936';
+  const world = scenario === 'world1936';
   import(world ? './js/atlas.js' : './js/main.js').catch(error => {
     const status = document.getElementById('atlas-status') ?? document.getElementById('start-msg');
     if (status) status.textContent = error.message;

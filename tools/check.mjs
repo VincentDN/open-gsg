@@ -83,7 +83,7 @@ try {
   assert(keys.includes(beta ? 'beta.' + save : save));
   assert(!keys.includes(beta ? save : 'beta.' + save));
   console.log('Barracks spending and save persistence verified');
-  await page.goto(url + 'web/?check');
+  await page.goto(url + 'web/?scenario=poland1936&check');
   await page.locator('#go').click();
   await page.evaluate(() => {
     const own = openGsgCheck.units[2], rival = openGsgCheck.units[8];

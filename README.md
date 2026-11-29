@@ -10,6 +10,8 @@ Pre-production. The engine will be split out of the WW2044: Total War vertical s
 
 ## What's here
 
+- [World 1936](https://vincentdn.github.io/open-gsg/web/?scenario=world1936): choose a nation and move its armies on the world map.
+
 - [`docs/PLAN.md`](docs/PLAN.md): the plan (how AI modding works, the repository, deployment, steps).
 - [`data/scenarios/poland1936/`](data/scenarios/poland1936/): the first base scenario, Poland on 1 January 1936 with the real interwar borders.
 - [`tools/bake-poland1936.cjs`](tools/bake-poland1936.cjs): rebuilds that scenario's map from open data.
