@@ -25,6 +25,7 @@ try {
   browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH,
     args: ['--mute-audio', '--enable-unsafe-swiftshader']});
   const page = await browser.newPage({viewport: {width: 1280, height: 720}, deviceScaleFactor: 1});
+  page.setDefaultTimeout(20000);
   const errors = [];
   const failedAssets = [];
   page.on('pageerror', error => { errors.push(error.message); console.error(error); });
@@ -45,14 +46,18 @@ try {
   const point = await page.evaluate(() => openGsgCheck.unitScreen(2));
   await page.mouse.click(point.x, point.y);
   assert.match(await page.locator('#card-name').textContent(), /Armia Modlin/);
+  console.log('Map selection verified');
   const sea = await page.evaluate(() => openGsgCheck.mapScreen(-560, -350));
   await page.mouse.click(sea.x, sea.y, {button: 'right'});
   await page.waitForFunction(() => document.querySelector('#toast span').textContent === 'NO LAND ROUTE');
+  console.log('Sea order refusal verified');
   const land = await page.evaluate(() => openGsgCheck.mapScreen(-129, -89));
   await page.mouse.click(land.x, land.y, {button: 'right'});
   await page.waitForFunction(() => Math.abs(openGsgCheck.units[2].x + 129) < 1 && !openGsgCheck.units[2].target);
+  console.log('Land order movement verified');
   await page.mouse.wheel(0, -150);
   await page.waitForFunction(() => openGsgCheck.cam.dist < 1700);
+  console.log('Zoom verified');
   await page.locator('#army-barracks').click();
   await page.locator('#loading').waitFor({state: 'hidden'});
   assert.equal(await page.locator('.left h1').textContent(), 'Armia Modlin');
@@ -66,6 +71,7 @@ try {
   await page.locator('[data-kit="tempest"]').click();
   await page.locator('#buy').click();
   assert.equal(Number((await page.locator('#bonds').textContent()).replaceAll(',', '')), bonds - 900);
+  console.log('Barracks spending and save persistence verified');
   await page.goto(url + 'web/?check');
   await page.locator('#go').click();
   await page.evaluate(() => {
