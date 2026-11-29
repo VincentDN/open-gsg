@@ -24,7 +24,7 @@ try {
   await once(server, 'listening');
   browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH,
     args: ['--mute-audio', '--enable-unsafe-swiftshader']});
-  const page = await browser.newPage({viewport: {width: 1280, height: 720}, deviceScaleFactor: 1});
+  const page = await browser.newPage({viewport: {width: 1280, height: 720}, deviceScaleFactor: 0.65});
   page.setDefaultTimeout(20000);
   const errors = [];
   const failedAssets = [];
@@ -82,6 +82,7 @@ try {
   });
   await page.locator('#engage').click();
   await page.waitForURL('**/battle/index.html?b=*');
+  console.log('Campaign battle URL verified');
   await page.waitForFunction(() => window.__battle && document.getElementById('loading').hidden);
   assert.match(await page.locator('#mode').textContent(), /Armia Modlin vs Heeresgruppe Nord/);
   assert.deepEqual(errors, []);
