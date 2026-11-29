@@ -99,7 +99,7 @@ try {
     const target = atlas.data.provinces[atlas.data.capitals.GER];
     const water = atlas.worldPoint(18.1, 56.8);
     if (atlas.hit(...water) !== -1) throw Error('Expected Baltic sea test fixture');
-    return [view.screenPoint(u.x, u.z), view.screenPoint(...water), view.screenPoint(target[2], target[3])];
+    return [units.screenPosition(u), view.screenPoint(...water), view.screenPoint(target[2], target[3])];
   });
   assert(await page.evaluate(() => {
     const {atlas, units} = window.openGsgAtlasCheck;
@@ -122,24 +122,26 @@ try {
   });
   const screenshots = process.env.ATLAS_SCREENSHOT_DIR;
   if (screenshots) {
+    await page.mouse.move(0, 0);
+    await page.getByRole('status').filter({hasText: 'March order issued'}).waitFor({state: 'hidden'});
     await mkdir(screenshots, {recursive: true});
     const regions = {
-      'central-europe': [17, 50.5], 'baltic-and-finland': [26, 59], balkans: [22, 43],
-      'middle-east': [43, 29], 'east-asia': [123, 37], africa: [20, 2], 'south-america': [-62, -18],
+      'central-europe': [17, 50.5, 1.28], 'baltic-and-finland': [26, 59, 1.28], balkans: [22, 43, 1.28],
+      'middle-east': [43, 29, .9], 'east-asia': [123, 37, .9], africa: [20, 2, .68], 'south-america': [-62, -18, .68],
     };
     for (const [name, point] of Object.entries(regions)) {
       await page.evaluate(point => {
         const {atlas, view} = window.openGsgAtlasCheck;
-        const [x, z] = atlas.worldPoint(...point);
-        view.flyTo(x, z, .9);
+        const [x, z] = atlas.worldPoint(point[0], point[1]);
+        view.flyTo(x, z, point[2]);
       }, point);
       await page.waitForFunction(point => {
         const {atlas, view} = window.openGsgAtlasCheck, {bounds} = atlas, state = view.state();
-        const [x, z] = atlas.worldPoint(...point);
-        const dx = innerWidth / 1.8, dz = innerHeight / 1.8;
+        const [x, z] = atlas.worldPoint(point[0], point[1]);
+        const dx = innerWidth / (2 * point[2]), dz = innerHeight / (2 * point[2]);
         const cx = Math.max(bounds.left + dx, Math.min(bounds.right - dx, x));
         const cz = Math.max(bounds.top + dz, Math.min(bounds.bottom - dz, z));
-        return Math.abs(state.zoom - .9) < .001 && Math.hypot(state.x - cx, state.z - cz) < 1;
+        return Math.abs(state.zoom - point[2]) < .001 && Math.hypot(state.x - cx, state.z - cz) < 1;
       }, point);
       await page.screenshot({path: join(screenshots, name + '.png')});
     }
