@@ -1,0 +1,121 @@
+{
+  "id": "poland1936",
+  "title": "Poland, 1 January 1936",
+  "start_date": "1936-01-01",
+  "description": "Poland and its neighbours on 1 January 1936, with the real interwar borders.",
+  "map": {
+    "heightmap": "poland1936.webp",
+    "provinces": "poland1936.json",
+    "encoding": "R bit 7 and G = province id; R bits 0-6 and B = (height + 20) * 390",
+    "world": {
+      "w": 2400,
+      "d": 1600
+    },
+    "projection": {
+      "type": "equirectangular",
+      "lon0": 21.75,
+      "lat0": 52.2,
+      "kx": 0.6129,
+      "units_per_degree_lat": 159.8
+    }
+  },
+  "nations": [
+    {
+      "id": "POL",
+      "name": "Poland",
+      "long": "Republic of Poland",
+      "color": "#b98a8a"
+    },
+    {
+      "id": "GER",
+      "name": "German Reich",
+      "long": "German Reich",
+      "color": "#7c8186"
+    },
+    {
+      "id": "SOV",
+      "name": "Soviet Union",
+      "long": "Union of Soviet Socialist Republics",
+      "color": "#8c4f45"
+    },
+    {
+      "id": "DAN",
+      "name": "Danzig",
+      "long": "Free City of Danzig",
+      "color": "#b0624e"
+    },
+    {
+      "id": "LIT",
+      "name": "Lithuania",
+      "long": "Republic of Lithuania",
+      "color": "#b48d55"
+    },
+    {
+      "id": "LAT",
+      "name": "Latvia",
+      "long": "Republic of Latvia",
+      "color": "#6f8d5e"
+    },
+    {
+      "id": "CSR",
+      "name": "Czechoslovakia",
+      "long": "Czechoslovak Republic",
+      "color": "#5d8a86"
+    },
+    {
+      "id": "ROM",
+      "name": "Romania",
+      "long": "Kingdom of Romania",
+      "color": "#b6a35c"
+    },
+    {
+      "id": "HUN",
+      "name": "Hungary",
+      "long": "Kingdom of Hungary",
+      "color": "#6f7d4b"
+    },
+    {
+      "id": "AUT",
+      "name": "Austria",
+      "long": "Federal State of Austria",
+      "color": "#9a8f7c"
+    },
+    {
+      "id": "SWE",
+      "name": "Sweden",
+      "long": "Kingdom of Sweden",
+      "color": "#6a7f9b"
+    },
+    {
+      "id": "DEN",
+      "name": "Denmark",
+      "long": "Kingdom of Denmark",
+      "color": "#8a7a9a"
+    },
+    {
+      "id": "EST",
+      "name": "Estonia",
+      "long": "Republic of Estonia",
+      "color": "#5f7f99"
+    },
+    {
+      "id": "SWI",
+      "name": "Switzerland",
+      "long": "Swiss Confederation",
+      "color": "#a0907a"
+    },
+    {
+      "id": "OTH",
+      "name": "Neutral",
+      "long": "Neutral",
+      "color": "#8a8a80"
+    }
+  ],
+  "province_format": [
+    "name",
+    "nation_index",
+    "x",
+    "z",
+    "is_seat"
+  ]
+}

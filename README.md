@@ -8,6 +8,13 @@ WW2044: Total War is the flagship scenario pack.
 
 Pre-production. The engine will be split out of the WW2044: Total War vertical slice after milestone M4.
 
+## What's here
+
+- [`docs/PLAN.md`](docs/PLAN.md): the plan (how AI modding works, the repository, deployment, steps).
+- [`data/scenarios/poland1936/`](data/scenarios/poland1936/): the first base scenario, Poland on 1 January 1936 with the real interwar borders.
+- [`tools/bake-poland1936.cjs`](tools/bake-poland1936.cjs): rebuilds that scenario's map from open data.
+- [`data/SOURCES.md`](data/SOURCES.md): where the base data comes from, and the attribution it needs.
+
 ## Licences
 
 - Engine code: MIT (see `LICENSE`).
