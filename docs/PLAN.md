@@ -27,6 +27,25 @@
 
 **Current host:** GitHub Pages serves the experience homepage, the playable demos and this design document. Cloudflare previews and itch.io are future options.
 
+## User interface and map at high zoom levels
+
+Use the supplied Poland key image as the visual target for country zoom. Frame Poland so the Baltic coast, neighboring powers and the southern mountain belt are legible in the same view. Use painted national fills, strong international borders, quieter province lines, blue rivers and shaded terrain. Give country names room to breathe and prioritize capitals and major towns when labels compete with armies.
+
+Use the second reference for the top bar’s compact layout. Put an original waving 3D flag for the player’s nation in the top-left corner. Keep the date and pause and speed controls prominent, and group campaign actions and resources into clearly defined clusters. Use OpenGSG’s own icons, typography and panel treatment. Use a still flag when reduced motion is enabled.
+
+## Units on map look
+
+At deeper zoom, use the supplied Unity of Command screenshot as the reference for miniature scale and readability. Give the models slightly cartoonish proportions, heavy directional shading and deep cast shadows so they stand out against towns, forests and snow. An infantry unit appears as three soldiers. An armored unit appears as one tank.
+
+Use large, high-contrast type icons and strength counters that read at a glance. Keep faction and selection legible when armies bunch up, including against dark terrain. At country zoom, prioritize the counter and class icon. Reveal the miniature’s silhouette, details and shadows as the camera closes in. Use credited Riposte-derived infantry art where cleared and CC0 tank meshes where gallery models lack clearance.
+
+## Strategic map visual roadmap
+
+1. **Country-zoom Poland composition.** Capture a repeatable Poland 1936 view. Tune borders, relief, national colors and label priority until the coastline, neighboring powers and selected units read together.
+2. **Campaign top bar.** Build an original compact top bar and test the waving flag, still-flag fallback, and access to date, pause and speed at desktop and narrow widths.
+3. **Close-zoom units.** Prototype three-soldier infantry and single-tank armor with a common light direction, deep shadows and large class icons and counters. Test infantry and armor side by side on plains, forests and snow.
+4. **Zoom transitions and review.** Check for counter overlap and sudden scale changes from country to close zoom. Capture both views and confirm that selection, movement orders and the camera remain responsive.
+
 ## Steps, after M4
 
 1. Move all slice content into data files with one format (most of this is already in the data-driven plan in the WW2044 GDD, section 11).

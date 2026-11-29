@@ -88,6 +88,7 @@ try {
   assert.deepEqual(failedAssets, []);
   console.log('Strategic Map, Barracks training and kit purchase, save persistence, and tactical battle handoff passed.');
 } finally {
-  await browser?.close();
+  server.closeAllConnections();
   server.close();
+  await browser?.close();
 }

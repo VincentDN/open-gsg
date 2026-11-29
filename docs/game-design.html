@@ -21,6 +21,19 @@
 <h1>Game Design Doc</h1>
 <h2>The playable slice</h2>
 <p>Poland, 1 January 1936, is the first playable scenario. Pan and zoom the painted map, select your Polish armies and right-click land to march there. The world demo will extend this to more nations and add routes along land connections.</p>
+<h2 id="country-zoom-ui">User interface and map at high zoom levels</h2>
+<p>Use the supplied Poland key image as the visual target for country zoom. Frame Poland so the Baltic coast, neighboring powers and the southern mountain belt are legible in the same view. Use painted national fills, strong international borders, quieter province lines, blue rivers and shaded terrain. Give country names room to breathe and prioritize capitals and major towns when labels compete with armies.</p>
+<p>Use the second reference for the top bar’s compact layout. Put an original waving 3D flag for the player’s nation in the top-left corner. Keep the date and pause and speed controls prominent, and group campaign actions and resources into clearly defined clusters. Use OpenGSG’s own icons, typography and panel treatment. Use a still flag when reduced motion is enabled.</p>
+<h2 id="map-units">Units on map look</h2>
+<p>At deeper zoom, use the supplied Unity of Command screenshot as the reference for miniature scale and readability. Give the models slightly cartoonish proportions, heavy directional shading and deep cast shadows so they stand out against towns, forests and snow. An infantry unit appears as three soldiers. An armored unit appears as one tank.</p>
+<p>Use large, high-contrast type icons and strength counters that read at a glance. Keep faction and selection legible when armies bunch up, including against dark terrain. At country zoom, prioritize the counter and class icon. Reveal the miniature’s silhouette, details and shadows as the camera closes in. Use credited Riposte-derived infantry art where cleared and CC0 tank meshes where gallery models lack clearance.</p>
+<h2 id="strategic-map-visual-roadmap">Strategic map visual roadmap</h2>
+<ol>
+<li><strong>Country-zoom Poland composition.</strong> Capture a repeatable Poland 1936 view. Tune borders, relief, national colors and label priority until the coastline, neighboring powers and selected units read together.</li>
+<li><strong>Campaign top bar.</strong> Build an original compact top bar and test the waving flag, still-flag fallback, and access to date, pause and speed at desktop and narrow widths.</li>
+<li><strong>Close-zoom units.</strong> Prototype three-soldier infantry and single-tank armor with a common light direction, deep shadows and large class icons and counters. Test infantry and armor side by side on plains, forests and snow.</li>
+<li><strong>Zoom transitions and review.</strong> Check for counter overlap and sudden scale changes from country to close zoom. Capture both views and confirm that selection, movement orders and the camera remain responsive.</li>
+</ol>
 <h2>An open alt-history simulator</h2>
 <blockquote>
 <p>Moved from the WW2044: Total War game design document (section 14, v0.1, 25 November 2026) on 28 November 2026. This file is now the source of truth.</p>
