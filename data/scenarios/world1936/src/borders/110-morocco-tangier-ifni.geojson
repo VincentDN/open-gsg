@@ -1,0 +1,9 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {"type":"Feature","properties":{"nation_id":"SMO","source":"https://sahistory.org.za/sites/default/files/archive-files3/john_iliffe_africans_the_history_of_a_continentbookos.org_.pdf","note":"Northern zone of Spanish Morocco.","admin0":["MAR"]},"geometry":{"type":"Polygon","coordinates":[[[-6.4,35.11],[-5.48,34.87],[-4.67,34.73],[-3.74,34.63],[-2.64,34.88],[-2.08,35.1],[-2.04,36.02],[-6.65,36.02],[-6.4,35.11]]]}},
+    {"type":"Feature","properties":{"nation_id":"TNG","source":"https://sahistory.org.za/sites/default/files/archive-files3/john_iliffe_africans_the_history_of_a_continentbookos.org_.pdf","note":"Tangier international zone, in force in January 1936.","admin0":["MAR"]},"geometry":{"type":"Polygon","coordinates":[[[-6.04,35.62],[-5.72,35.58],[-5.64,35.81],[-5.85,35.89],[-6.06,35.8],[-6.04,35.62]]]}},
+    {"type":"Feature","properties":{"nation_id":"SMO","source":"https://sahistory.org.za/sites/default/files/archive-files3/john_iliffe_africans_the_history_of_a_continentbookos.org_.pdf","note":"Cape Juby southern zone of the Spanish protectorate.","admin0":["MAR"]},"geometry":{"type":"Polygon","coordinates":[[[-13.4,27.49],[-8.6,27.49],[-8.6,28.14],[-10.1,28.14],[-11.06,28.1],[-12.07,28.13],[-13.42,28.6],[-13.4,27.49]]]}},
+    {"type":"Feature","properties":{"nation_id":"IFN","source":"https://www.cia.gov/readingroom/docs/CIA-RDP61-00391R000200240015-7.pdf","note":"Ifni enclave following Spanish occupation in 1934.","admin0":["MAR"]},"geometry":{"type":"Polygon","coordinates":[[[-10.4,29.19],[-10.05,29.16],[-9.83,29.43],[-9.89,29.63],[-10.22,29.61],[-10.4,29.19]]]}}
+  ]
+}

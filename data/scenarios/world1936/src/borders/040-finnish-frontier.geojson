@@ -1,0 +1,8 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {"type":"Feature","properties":{"nation_id":"FIN","source":"https://www.osw.waw.pl/sites/default/files/with_russia_right_across_the_border2_net.pdf","note":"Karelian Isthmus and Ladoga Karelia, approximate 1939 line.","admin0":["RUS"]},"geometry":{"type":"Polygon","coordinates":[[[27.3,60.72],[28.15,59.96],[29.27,60.02],[29.96,60.16],[30.29,60.39],[30.21,60.75],[30.8,61.01],[31.7,61.55],[32.18,62.01],[31.47,62.7],[30.45,63.17],[29.31,62.66],[28.61,61.84],[27.3,60.72]]]}},
+    {"type":"Feature","properties":{"nation_id":"FIN","source":"https://www.osw.waw.pl/sites/default/files/with_russia_right_across_the_border2_net.pdf","note":"Eastern Salla before the 1940 cession.","admin0":["RUS"]},"geometry":{"type":"Polygon","coordinates":[[[28.8,66.61],[30.2,66.17],[30.86,66.82],[30.54,67.18],[29.15,67.29],[28.8,66.61]]]}},
+    {"type":"Feature","properties":{"nation_id":"FIN","source":"https://www.osw.waw.pl/sites/default/files/with_russia_right_across_the_border2_net.pdf","note":"Petsamo and its Arctic coastline before the 1944 cession.","admin0":["RUS"]},"geometry":{"type":"Polygon","coordinates":[[[28.62,68.83],[29.97,68.79],[31.39,69.18],[32.02,69.73],[31.92,70.01],[30.56,70.13],[29.32,69.96],[28.63,69.4],[28.62,68.83]]]}}
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {"type":"Feature","properties":{"nation_id":"EST","source":"https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~36500~1201055:Europe-Politique-","note":"Interwar Petseri district and the eastern side of the Narva frontier.","admin0":["RUS"]},"geometry":{"type":"Polygon","coordinates":[[[27.3,57.53],[27.73,57.55],[28.04,57.76],[27.94,58.02],[27.58,58.11],[27.32,57.94],[27.3,57.53]]]}},
+    {"type":"Feature","properties":{"nation_id":"EST","source":"https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~36500~1201055:Europe-Politique-","note":"Bridgehead east of Narva.","admin0":["RUS"]},"geometry":{"type":"Polygon","coordinates":[[[27.88,59.26],[28.21,59.27],[28.28,59.57],[27.92,59.62],[27.88,59.26]]]}},
+    {"type":"Feature","properties":{"nation_id":"LAT","source":"https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~36500~1201055:Europe-Politique-","note":"Interwar Jaunlatgale district around present Pytalovo.","admin0":["RUS"]},"geometry":{"type":"Polygon","coordinates":[[[27.63,56.7],[28.09,56.77],[28.34,57.09],[28.15,57.43],[27.8,57.51],[27.58,57.23],[27.63,56.7]]]}}
+  ]
+}

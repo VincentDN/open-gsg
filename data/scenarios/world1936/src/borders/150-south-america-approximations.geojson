@@ -1,0 +1,7 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {"type":"Feature","properties":{"source":"https://peacemaker.un.org/sites/default/files/document/files/2024/05/rio20protocol20english201942.pdf","note":"Ecuador-Peru: retain Natural Earth modern geometry for the disputed 1936 border."},"geometry":null},
+    {"type":"Feature","geometry":null,"properties":{"source":"https://www.britannica.com/event/Chaco-War","note":"Gran Chaco: retain Natural Earth modern Bolivia-Paraguay geometry; the war had ended, but the 1938 treaty had not yet been signed."}}
+  ]
+}

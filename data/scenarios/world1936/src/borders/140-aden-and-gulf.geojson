@@ -1,0 +1,11 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {"type":"Feature","properties":{"nation_id":"ADP","source":"https://www.qdl.qa/en/archive/81055_vdc_100000000555.0x00029b","note":"Approximate 1936 extent of the Aden Protectorate, including the Hadhramaut.","admin0":["YEM"]},"geometry":{"type":"Polygon","coordinates":[[[42.83,12.18],[42.83,11.03],[54.45,11.03],[53.38,17.29],[51.93,18.02],[48.43,17.39],[46.67,16.85],[46.35,15.1],[45.62,14.66],[45.18,14.04],[44.42,13.68],[44.06,13.13],[42.83,12.18]]]}},
+    {"type":"Feature","properties":{"nation_id":"ADE","source":"https://www.qdl.qa/en/archive/81055_vdc_100000000555.0x00029b","note":"Aden settlement was still administered through British India in January 1936.","admin0":["YEM"]},"geometry":{"type":"Polygon","coordinates":[[[44.84,12.64],[45.22,12.64],[45.25,12.99],[44.88,13.03],[44.84,12.64]]]}},
+    {"type":"Feature","properties":{"nation_id":"KUW","source":"https://www.qdl.qa/en/archive/81055_vdc_100000000555.0x00029b","note":"Kuwait protectorate. Modern outline used for the land mask.","admin0":["KWT"]},"geometry":{"type":"Polygon","coordinates":[[[46.5,28.4],[48.85,28.4],[48.85,30.2],[46.5,30.2],[46.5,28.4]]]}},
+    {"type":"Feature","properties":{"nation_id":"BAH","source":"https://www.qdl.qa/en/archive/81055_vdc_100000000555.0x00029b","note":"Bahrain protectorate. Modern outline used for the land mask.","admin0":["BHR"]},"geometry":{"type":"Polygon","coordinates":[[[50.25,25.7],[50.85,25.7],[50.85,26.55],[50.25,26.55],[50.25,25.7]]]}},
+    {"type":"Feature","properties":{"nation_id":"QAT","source":"https://www.qdl.qa/en/archive/81055_vdc_100000000555.0x00029b","note":"Qatar protectorate. Modern outline used for the land mask.","admin0":["QAT"]},"geometry":{"type":"Polygon","coordinates":[[[50.7,24.3],[52,24.3],[52,26.32],[50.7,26.32],[50.7,24.3]]]}},
+    {"type":"Feature","properties":{"nation_id":"TRC","source":"https://www.qdl.qa/en/archive/81055_vdc_100000000555.0x00029b","note":"Trucial States. Modern UAE outline used for the land mask.","admin0":["ARE"]},"geometry":{"type":"Polygon","coordinates":[[[51.45,22.47],[56.48,22.47],[56.48,26.2],[51.45,26.2],[51.45,22.47]]]}}
+  ]
+}

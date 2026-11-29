@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const {readFileSync} = require('node:fs');
+const {existsSync, readFileSync, readdirSync} = require('node:fs');
 const {join} = require('node:path');
 
 const scenarios = join(__dirname, '..', 'data', 'scenarios');
@@ -66,3 +66,38 @@ for (const [code, owner] of overrides) {
 }
 assert(names.length > 0, 'The period names table is empty');
 console.log(JSON.stringify({countries: owners.length, overrides: overrides.length, periodNames: names.length, ownership: 'pass'}));
+
+const borderDir = join(scenarios, 'world1936', 'src', 'borders');
+if (existsSync(borderDir)) {
+  const files = readdirSync(borderDir).filter(file => file.endsWith('.geojson'));
+  const ownerKeys = new Set(owners.map(([code]) => code));
+  let polygons = 0;
+  let retained = 0;
+  for (const file of files) {
+    const collection = JSON.parse(readFileSync(join(borderDir, file), 'utf8'));
+    assert.equal(collection.type, 'FeatureCollection', file);
+    assert(collection.features.length > 0, file);
+    for (const feature of collection.features) {
+      assert.equal(feature.type, 'Feature', file);
+      const {source, note, nation_id: id, admin0, from, outside} = feature.properties;
+      assert.equal(new URL(source).protocol, 'https:', file);
+      assert(typeof note === 'string' && note.trim(), file);
+      if (feature.geometry === null) { retained++; continue; }
+      assert(byId.has(id), `${file} references an unknown nation`);
+      assert(admin0?.length && admin0.every(code => ownerKeys.has(code)), `${file} has an invalid modern clip`);
+      assert(!from || (from.length && from.every(id => byId.has(id))), `${file} has an invalid ownership clip`);
+      assert(outside === undefined || outside === true, file);
+      assert.equal(feature.geometry.type, 'Polygon', file);
+      assert.equal(feature.geometry.coordinates.length, 1, file);
+      const [ring] = feature.geometry.coordinates;
+      assert(ring.length >= 4 && ring.every(([lon, lat]) => Number.isFinite(lon) && Number.isFinite(lat) && Math.abs(lon) <= 180 && Math.abs(lat) <= 90), file);
+      assert.deepEqual(ring[0], ring.at(-1), `${file} has an open ring`);
+      const area = ring.slice(1).reduce((a, [x, y], i) => a + ring[i][0] * y - ring[i][1] * x, 0);
+      assert(area > 0, `${file} must have a counterclockwise non-degenerate outer ring`);
+      polygons++;
+    }
+  }
+  assert.equal(files.length, 15);
+  assert.equal(retained, 2);
+  console.log(JSON.stringify({borderFiles: files.length, polygons, retainedBaselines: retained, borders: 'pass'}));
+}

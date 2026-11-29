@@ -1,0 +1,7 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {"type":"Feature","properties":{"nation_id":"KAR","source":"https://www.rcin.org.pl/dlibra/publication/225405/edition/219024","note":"Southern Sakhalin to the 50th parallel.","admin0":["RUS"]},"geometry":{"type":"Polygon","coordinates":[[[141.5,45.37],[144.98,45.37],[144.98,50],[141.5,50],[141.5,45.37]]]}},
+    {"type":"Feature","properties":{"nation_id":"JPN","source":"https://www.rcin.org.pl/dlibra/publication/225405/edition/219024","note":"Kuril island chain, using modern Russian coastline as mask.","admin0":["RUS"]},"geometry":{"type":"Polygon","coordinates":[[[145.25,43.32],[147.95,43.38],[152.41,46.15],[158.08,50.1],[156.1,50.95],[152.53,48.37],[147.08,45.74],[145.21,44.42],[145.25,43.32]]]}}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {"type":"Feature","properties":{"nation_id":"BEL","source":"https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~36500~1201055:Europe-Politique-","note":"Eupen-Malmedy was Belgian. Use the modern national outline at this scale.","admin0":["BEL"]},"geometry":{"type":"Polygon","coordinates":[[[5.63,49.86],[6.52,49.86],[6.52,50.83],[5.63,50.83],[5.63,49.86]]]}},
+    {"type":"Feature","properties":{"nation_id":"GER","source":"https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~36500~1201055:Europe-Politique-","note":"Saar in Germany following its return in 1935.","admin0":["DEU"]},"geometry":{"type":"Polygon","coordinates":[[[6.25,49.07],[7.47,49.07],[7.47,49.72],[6.25,49.72],[6.25,49.07]]]}},
+    {"type":"Feature","properties":{"nation_id":"CSR","source":"https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~36500~1201055:Europe-Politique-","note":"Sudeten frontiers follow the Czechoslovak side of the modern country outline.","admin0":["CZE"]},"geometry":{"type":"Polygon","coordinates":[[[11.8,48.47],[19.06,48.47],[19.06,51.12],[11.8,51.12],[11.8,48.47]]]}},
+    {"type":"Feature","properties":{"nation_id":"AUT","source":"https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~36500~1201055:Europe-Politique-","note":"Independent Austria follows the modern country outline at the German and Italian frontiers.","admin0":["AUT"]},"geometry":{"type":"Polygon","coordinates":[[[9.38,46.27],[17.2,46.27],[17.2,49.15],[9.38,49.15],[9.38,46.27]]]}}
+  ]
+}
