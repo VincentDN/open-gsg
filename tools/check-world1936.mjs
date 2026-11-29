@@ -149,6 +149,30 @@ try {
       await page.screenshot({path: join(screenshots, name + '.png')});
     }
   }
+  await page.setViewportSize({width: 1280, height: 720});
+  await page.getByRole('button', {name: 'World view'}).click();
+  const drawMs = await page.evaluate(async () => {
+    const {atlas, view} = window.openGsgAtlasCheck;
+    const gl = view.canvas.getContext('webgl2');
+    async function median() {
+      const samples = [];
+      for (let i = 0; i < 10; i++) {
+        await new Promise(requestAnimationFrame);
+        gl.finish();
+        const start = performance.now();
+        view.draw();
+        gl.finish();
+        samples.push(performance.now() - start);
+      }
+      return samples.sort((a, b) => a - b)[5];
+    }
+    const world = await median();
+    const [, , x, z] = atlas.data.provinces[atlas.data.capitals.POL];
+    view.flyTo(x, z, 4.5);
+    while (view.state().zoom < 4.49) await new Promise(requestAnimationFrame);
+    return {world, province: await median()};
+  });
+  console.log(JSON.stringify({viewport: '1280x720', completedDrawMs: drawMs}));
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({scenario: 'world1936', capitals: checks.names, view: 'pass', route: 'land cross-border and sea refusal passed', labels: labels.length, medianDrawSubmissionMs: frameMs}));
 } finally {
