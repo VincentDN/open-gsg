@@ -46,6 +46,7 @@
   {"id": "MON", "name": "Mongolia", "long": "Mongolian People's Republic", "color": "#879283", "capital": [106.91,47.92], "kind": "sovereign", "selectable": true},
   {"id": "TUV", "name": "Tannu Tuva", "long": "Tuvan People's Republic", "color": "#9d8869", "capital": [94.44,51.72], "kind": "sovereign", "selectable": true},
   {"id": "TIB", "name": "Tibet", "long": "Tibet", "color": "#a9898f", "capital": [91.13,29.65], "kind": "sovereign", "selectable": true},
+  {"id": "BHU", "name": "Bhutan", "long": "Kingdom of Bhutan", "color": "#a7946e", "capital": [89.86,27.59], "kind": "sovereign", "selectable": true},
   {"id": "NEP", "name": "Nepal", "long": "Kingdom of Nepal", "color": "#7c8a73", "capital": [85.32,27.72], "kind": "sovereign", "selectable": true},
   {"id": "SIA", "name": "Siam", "long": "Kingdom of Siam", "color": "#8d8b57", "capital": [100.5,13.75], "kind": "sovereign", "selectable": true},
   {"id": "AUS", "name": "Australia", "long": "Commonwealth of Australia", "color": "#a4886c", "capital": [149.13,-35.28], "kind": "dominion", "selectable": true},
