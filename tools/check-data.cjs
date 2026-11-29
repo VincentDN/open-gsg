@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const {existsSync, readFileSync, readdirSync} = require('node:fs');
+const {existsSync, readFileSync, readdirSync, statSync} = require('node:fs');
 const {join} = require('node:path');
 
 const scenarios = join(__dirname, '..', 'data', 'scenarios');
@@ -61,7 +61,7 @@ for (const [code, owner] of owners) {
 }
 assert.equal(new Map(owners).get('ATA'), 'EXCLUDED');
 for (const [code, owner] of overrides) {
-  assert.match(code, /^[A-Z]{3}-\d+$/, 'Invalid admin-1 key');
+  assert.match(code, /^(?:[A-Z]{3}-\d+|[A-Z]{2}-[A-Z0-9]+)$/, 'Invalid admin-1 key');
   assert(byId.has(owner), `Unknown owner ${owner} for ${code}`);
 }
 assert(names.length > 0, 'The period names table is empty');
@@ -100,4 +100,46 @@ if (existsSync(borderDir)) {
   assert.equal(files.length, 15);
   assert.equal(retained, 2);
   console.log(JSON.stringify({borderFiles: files.length, polygons, retainedBaselines: retained, borders: 'pass'}));
+}
+
+const world = join(scenarios, 'world1936');
+if (existsSync(join(world, 'scenario.json'))) {
+  const {map, straits} = JSON.parse(readFileSync(join(world, 'scenario.json'), 'utf8'));
+  const worldData = JSON.parse(readFileSync(join(world, map.provinces), 'utf8'));
+  const {provinces, adjacency, capitals, straitLinks} = worldData;
+  assert(provinces.length >= 700 && provinces.length <= 1600, 'Unexpected province count');
+  assert.equal(adjacency.length, provinces.length);
+  const seen = new Set();
+  for (const [i, [name, nation, x, z, seat, terrain]] of provinces.entries()) {
+    assert(typeof name === 'string' && name.length, `Unnamed province ${i}`);
+    assert(Number.isInteger(nation) && nations[nation], `Invalid owner for province ${i}`);
+    assert(Number.isFinite(x) && Number.isFinite(z) && Math.abs(x) <= 180 * map.units_per_degree, `Invalid position ${i}`);
+    assert(z >= -map.lat_top * map.units_per_degree && z <= -map.lat_bottom * map.units_per_degree, `Invalid latitude ${i}`);
+    assert(typeof seat === 'boolean' && ['plain', 'hill', 'mountain'].includes(terrain), `Invalid province metadata ${i}`);
+    assert.equal(new Set(adjacency[i]).size, adjacency[i].length, `Duplicate adjacency in province ${i}`);
+    seen.add(nation);
+    for (const neighbor of adjacency[i]) {
+      assert(Number.isInteger(neighbor) && neighbor !== i && adjacency[neighbor]?.includes(i), `Invalid adjacency ${i} to ${neighbor}`);
+    }
+  }
+  for (const [i, nation] of nations.entries()) {
+    if (!nation.selectable) continue;
+    assert(seen.has(i), `Missing province for ${nation.id}`);
+    const capital = provinces[capitals[nation.id]];
+    assert(capital?.[1] === i && capital[4], `Invalid capital for ${nation.id}`);
+  }
+  for (const {name} of straits) {
+    const [a, b] = straitLinks[name] ?? [];
+    assert(adjacency[a]?.includes(b), `Invalid strait ${name}`);
+  }
+  const textures = [map.ids, map.height];
+  for (const file of textures) {
+    const header = readFileSync(join(world, file)).subarray(0, 16);
+    assert.equal(header.toString('ascii', 0, 4), 'RIFF');
+    assert.equal(header.toString('ascii', 8), 'WEBPVP8L', `${file} must be lossless WebP`);
+  }
+  const bytes = ['scenario.json', 'nations.json', map.provinces, ...textures]
+    .reduce((sum, file) => sum + statSync(join(world, file)).size, 0);
+  assert(bytes < 12_000_000, 'Browser map data exceeds 12 MB');
+  console.log(JSON.stringify({provinces: provinces.length, capitals: Object.keys(capitals).length, straitLinks: Object.keys(straitLinks).length, bytes, bake: 'pass'}));
 }

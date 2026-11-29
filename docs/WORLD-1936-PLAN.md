@@ -71,7 +71,7 @@ Not selectable, coloured by ruler: British India (with today's Pakistan, Banglad
 **Method:** start from Natural Earth 10m countries, then admin-1 regions (states, provinces, oblasts), then hand-drawn polygons. Three source files, all small text, all in `data/scenarios/world1936/src/`:
 
 1. `owners.csv`: `ne_admin0_iso, nation_id`. The key is Natural Earth v5.1.2 `ADM0_A3`, which also identifies features without an ISO 3166 code. Most of the world is one line per modern country (Kenya → `KEN` with `GBR` as ruler). Antarctica is explicitly excluded.
-2. `admin1-overrides.csv`: `ne_admin1_code, nation_id, note`. For whole regions that changed hands (Kaliningrad → German Reich, western Ukraine and Belarus oblasts → Poland, Vilnius → Poland, Moldova and Chernivtsi → Romania, Zakarpattia → Czechoslovakia, Hatay → Syria (France), Korea → Japan, Heilongjiang, Jilin, Liaoning → Manchukuo, Tuva → Tannu Tuva, Xizang → Tibet).
+2. `admin1-overrides.csv`: `ne_admin1_code, nation_id, note`. Use Natural Earth `adm1_code`, with `iso_3166_2` as a fallback where it names one region. For whole regions that changed hands (Kaliningrad → German Reich, western Ukraine and Belarus oblasts → Poland, Vilnius → Poland, Moldova and Chernivtsi → Romania, Zakarpattia → Czechoslovakia, Hatay → Syria (France), Korea → Japan, Heilongjiang, Jilin, Liaoning → Manchukuo, Tuva → Tannu Tuva, Xizang → Tibet).
 3. `borders/*.geojson`: hand-drawn polygons that override everything else, one file per change, each with a `source` property naming the period map consulted. Reuse the Poland bake's Corridor, Danzig, Wilno and Riga lines. New ones:
    - Finland's 1920 border: Karelian Isthmus, Ladoga Karelia, Petsamo.
    - Estonia's Petseri and Latvia's Abrene.
