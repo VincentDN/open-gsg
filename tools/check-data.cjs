@@ -40,3 +40,29 @@ for (const nation of poland.nations.filter(nation => nation.id !== 'OTH')) {
 }
 
 console.log(JSON.stringify({scenario: 'world1936', nations: nations.length, selectable, dependencies: nations.length - selectable, roster: 'pass'}));
+
+function readTable(filename, header) {
+  const [columns, ...rows] = readFileSync(join(scenarios, 'world1936', 'src', filename), 'utf8').trim().split(/\r?\n/);
+  assert.equal(columns, header, `Invalid ${filename} header`);
+  const width = header.split(',').length;
+  const entries = rows.map(row => row.split(','));
+  assert(entries.every(row => row.length === width && row.every(cell => cell.trim())), `Malformed ${filename} row`);
+  assert.equal(new Set(entries.map(([key]) => key)).size, entries.length, `Duplicate ${filename} key`);
+  return entries;
+}
+
+const owners = readTable('owners.csv', 'ne_admin0_iso,nation_id');
+const overrides = readTable('admin1-overrides.csv', 'ne_admin1_code,nation_id,note');
+const names = readTable('names1936.csv', 'modern_name,name_1936');
+assert.equal(owners.length, 258, 'Expected Natural Earth 5.1.2 country coverage');
+for (const [code, owner] of owners) {
+  assert.match(code, /^[A-Z0-9]{3}$/, 'Invalid country key');
+  assert(byId.has(owner) || (owner === 'EXCLUDED' && code === 'ATA'), `Unknown owner ${owner} for ${code}`);
+}
+assert.equal(new Map(owners).get('ATA'), 'EXCLUDED');
+for (const [code, owner] of overrides) {
+  assert.match(code, /^[A-Z]{3}-\d+$/, 'Invalid admin-1 key');
+  assert(byId.has(owner), `Unknown owner ${owner} for ${code}`);
+}
+assert(names.length > 0, 'The period names table is empty');
+console.log(JSON.stringify({countries: owners.length, overrides: overrides.length, periodNames: names.length, ownership: 'pass'}));

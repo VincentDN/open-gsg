@@ -17,4 +17,10 @@ Base data in `data/` is CC BY 4.0 (see `DATA-LICENSE.md`). The third-party input
 - Newfoundland is grouped under Britain for gameplay during its [Commission of Government](https://www.heritage.nl.ca/articles/politics/commission-government.php), although it retained the Dominion title. The Philippines is represented as a non-playable U.S. dependency during its Commonwealth transition. Aden Settlement and Aden Protectorate have separate IDs. The settlement was [administered through British India until 1937](https://cdn.nationalarchives.gov.uk/documents/migrated-archives-guidance.pdf).
 - `ruler` supplies one map color for jointly administered territories. Egypt shared Sudan's condominium, Britain and France shared the New Hebrides, and Tangier was internationally administered. Australia administered the Nauru mandate on behalf of Australia, Britain and New Zealand.
 
+### World 1936 ownership tables
+
+- Coverage keys are from [Natural Earth v5.1.2](https://github.com/nvkelso/natural-earth-vector/tree/v5.1.2/10m_cultural), public domain. The tables use country `ADM0_A3` and subdivision `adm1_code`. Historical ownership and place-name choices follow the [World 1936 plan](../docs/WORLD-1936-PLAN.md#5-1936-borders), with [Europe Politique (1936)](https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~36500~1201055:Europe-Politique-) and League of Nations mandate records as historical references.
+- Bhutan has a selectable entry because it has a distinct country polygon at this scale. The capital marker is at Punakha. The omitted European microstates are grouped with neighboring countries for rasterization. Antarctica receives the explicit `EXCLUDED` marker.
+- Natural Earth reflects modern administrative geography. The admin-1 assignments are coarse starting points for the dated frontier overrides. This includes the Riga and Vilnius frontiers, the Dniester, and Manchukuo. Tiny modern base areas and disputed features are assigned for map continuity. These choices are scenario approximations.
+
 Add a row here for every new third-party input. Only data whose terms allow publishing goes in this repository.

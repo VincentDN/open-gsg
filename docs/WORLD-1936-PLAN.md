@@ -60,7 +60,7 @@ Selectable (about 75):
 
 - **Europe:** United Kingdom, Irish Free State, France, Belgium, Netherlands, Luxembourg, Switzerland, German Reich, Austria, Czechoslovakia, Poland, Free City of Danzig, Lithuania, Latvia, Estonia, Finland, Sweden, Norway, Denmark, Iceland, Spain (the Republic; the civil war starts in July), Portugal, Italy, Hungary, Romania, Yugoslavia, Bulgaria, Albania, Greece, Turkey, Soviet Union.
 - **Middle East and Africa:** Egypt, Iraq, Iran, Saudi Arabia, Yemen, Muscat and Oman, Afghanistan, Ethiopia (at war with Italy since October 1935), Liberia, Union of South Africa.
-- **Asia and the Pacific:** Japan, Manchukuo, Republic of China, Mongolia, Tannu Tuva, Tibet (de facto), Nepal, Siam, Australia, New Zealand.
+- **Asia and the Pacific:** Japan, Manchukuo, Republic of China, Mongolia, Tannu Tuva, Tibet (de facto), Nepal, Bhutan, Siam, Australia, New Zealand.
 - **Americas:** United States, Canada, Mexico, Guatemala, Honduras, El Salvador, Nicaragua, Costa Rica, Panama, Cuba, Haiti, Dominican Republic, Colombia, Venezuela, Ecuador, Peru, Bolivia, Paraguay, Chile, Argentina, Uruguay, Brazil.
 - Micro-states (Andorra, Liechtenstein, Monaco, San Marino, Vatican) are not on a 10 km grid; leave them out.
 
@@ -70,7 +70,7 @@ Not selectable, coloured by ruler: British India (with today's Pakistan, Banglad
 
 **Method:** start from Natural Earth 10m countries, then admin-1 regions (states, provinces, oblasts), then hand-drawn polygons. Three source files, all small text, all in `data/scenarios/world1936/src/`:
 
-1. `owners.csv`: `ne_admin0_iso, nation_id`. Most of the world is one line per modern country (Kenya → British East Africa → `GBR` ruler). About 250 lines.
+1. `owners.csv`: `ne_admin0_iso, nation_id`. The key is Natural Earth v5.1.2 `ADM0_A3`, which also identifies features without an ISO 3166 code. Most of the world is one line per modern country (Kenya → `KEN` with `GBR` as ruler). Antarctica is explicitly excluded.
 2. `admin1-overrides.csv`: `ne_admin1_code, nation_id, note`. For whole regions that changed hands (Kaliningrad → German Reich, western Ukraine and Belarus oblasts → Poland, Vilnius → Poland, Moldova and Chernivtsi → Romania, Zakarpattia → Czechoslovakia, Hatay → Syria (France), Korea → Japan, Heilongjiang, Jilin, Liaoning → Manchukuo, Tuva → Tannu Tuva, Xizang → Tibet).
 3. `borders/*.geojson`: hand-drawn polygons that override everything else, one file per change, each with a `source` property naming the period map consulted. Reuse the Poland bake's Corridor, Danzig, Wilno and Riga lines. New ones:
    - Finland's 1920 border: Karelian Isthmus, Ladoga Karelia, Petsamo.

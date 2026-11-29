@@ -1,0 +1,16 @@
+name: Check World 1936 data
+on:
+  pull_request:
+    paths:
+      - 'data/scenarios/world1936/**'
+      - 'tools/check-data.cjs'
+      - '.github/workflows/world-data.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/check-data.cjs
