@@ -83,12 +83,17 @@ for (let y = 0; y < map.rows; y++) {
     terrain[k] = Math.max(-499, Math.round(tile[j] * 256 + tile[j + 1] + tile[j + 2] / 256 - 32768));
   }
 }
+const crossings = straits.map(({name, ends, ports}) => {
+  const sides = ends.map((point, i) => ({k: nearestOwned(owner, geo, map, ...point, 0, 18), port: ports[i]}));
+  if (sides.some(({k}) => k < 0) || sides[0].k === sides[1].k) throw Error(`Missing distinct land for ${name}`);
+  return {name, sides};
+});
 const {ids, provinces, adjacency, labels, capitals} =
-  buildProvinces(owner, terrain, nations, layer('populated_places'), new Map(parse('names1936')), map, geo);
+  buildProvinces(owner, terrain, nations, layer('populated_places'), new Map(parse('names1936')), map, geo, crossings.flatMap(({sides}) => sides));
 const straitLinks = {};
-for (const {name, ends} of straits) {
-  const [a, b] = ends.map(point => nearestOwned(owner, geo, map, ...point, 0, 18));
-  if (a < 0 || b < 0 || ids[a] === ids[b]) continue;
+for (const {name, sides} of crossings) {
+  const [a, b] = sides.map(({k}) => k);
+  if (ids[a] === ids[b]) throw Error(`Strait ${name} shares a province`);
   const p = ids[a] - 1, q = ids[b] - 1;
   adjacency[p].add(q); adjacency[q].add(p);
   straitLinks[name] = [p, q];

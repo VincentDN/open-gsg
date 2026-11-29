@@ -104,7 +104,7 @@ if (existsSync(borderDir)) {
 
 const world = join(scenarios, 'world1936');
 if (existsSync(join(world, 'scenario.json'))) {
-  const {map} = JSON.parse(readFileSync(join(world, 'scenario.json'), 'utf8'));
+  const {map, straits} = JSON.parse(readFileSync(join(world, 'scenario.json'), 'utf8'));
   const worldData = JSON.parse(readFileSync(join(world, map.provinces), 'utf8'));
   const {provinces, adjacency, capitals, straitLinks} = worldData;
   assert(provinces.length >= 700 && provinces.length <= 1600, 'Unexpected province count');
@@ -128,7 +128,10 @@ if (existsSync(join(world, 'scenario.json'))) {
     const capital = provinces[capitals[nation.id]];
     assert(capital?.[1] === i && capital[4], `Invalid capital for ${nation.id}`);
   }
-  for (const [name, [a, b]] of Object.entries(straitLinks)) assert(adjacency[a]?.includes(b), `Invalid strait ${name}`);
+  for (const {name} of straits) {
+    const [a, b] = straitLinks[name] ?? [];
+    assert(adjacency[a]?.includes(b), `Invalid strait ${name}`);
+  }
   const textures = [map.ids, map.height];
   for (const file of textures) {
     const header = readFileSync(join(world, file)).subarray(0, 16);

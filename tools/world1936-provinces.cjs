@@ -18,7 +18,7 @@ function nearestOwned(owner, geo, map, lon, lat, nation = 0, radius = 24) {
   return best;
 }
 
-function buildProvinces(owner, heights, countries, places, names, map, geo) {
+function buildProvinces(owner, heights, countries, places, names, map, geo, ports) {
   const {cols, rows} = map;
   const slots = countries.map(() => []);
   const areas = new Float64Array(countries.length);
@@ -77,6 +77,9 @@ function buildProvinces(owner, heights, countries, places, names, map, geo) {
       return !best || d(town.k) < d(best.k) ? town : best;
     }, null);
     add(i, firstSeat, nearestTown && Math.abs(firstSeat - nearestTown.k) < cols * 4 ? nearestTown.name : nation.name, nation.selectable);
+    for (const {k, port} of ports) {
+      if (owner[k] === i + 1 && !slots[i].some(id => seatCells[id - 1] === k)) add(i, k, port, false);
+    }
     const quota = 1 + Math.floor(areas[i] / total * (1550 - represented));
     for (const candidate of candidates) {
       if (slots[i].length >= quota) break;
