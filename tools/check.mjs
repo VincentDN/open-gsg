@@ -44,7 +44,7 @@ try {
   await page.waitForFunction(() => document.querySelector('#toast span').textContent.startsWith('POLAND'));
   const point = await page.evaluate(() => openGsgCheck.unitScreen(2));
   await page.mouse.click(point.x, point.y);
-  assert.match(await page.locator('#card-name').innerText(), /Armia Modlin/);
+  assert.match(await page.locator('#card-name').textContent(), /Armia Modlin/);
   const sea = await page.evaluate(() => openGsgCheck.mapScreen(-560, -350));
   await page.mouse.click(sea.x, sea.y, {button: 'right'});
   await page.waitForFunction(() => document.querySelector('#toast span').textContent === 'NO LAND ROUTE');
@@ -77,7 +77,7 @@ try {
   await page.locator('#engage').click();
   await page.waitForURL('**/battle/index.html?b=*');
   await page.waitForFunction(() => window.__battle && document.getElementById('loading').hidden);
-  assert.match(await page.locator('#mode').innerText(), /Armia Modlin vs Heeresgruppe Nord/);
+  assert.match(await page.locator('#mode').textContent(), /Armia Modlin vs Heeresgruppe Nord/);
   assert.deepEqual(errors, []);
   assert.deepEqual(failedAssets, []);
   console.log('Strategic Map, Barracks training and kit purchase, save persistence, and tactical battle handoff passed.');
