@@ -45,6 +45,26 @@ try {
   });
   assert.deepEqual(checks.names, ['POL', 'JPN', 'BRA']);
   assert.equal(checks.initialZoom, checks.minimum);
+  const picker = page.getByRole('dialog', {name: 'Choose a nation'});
+  assert.equal(await picker.locator('[data-nation]').count(), 74);
+  const search = picker.getByRole('searchbox', {name: 'Search nations'});
+  await search.fill('poland');
+  assert.equal(await picker.getByRole('button', {name: 'Poland', exact: true}).count(), 1);
+  await picker.getByRole('button', {name: 'Poland', exact: true}).click();
+  for (const [name, id] of [['Poland', 'POL'], ['Japan', 'JPN'], ['Brazil', 'BRA']]) {
+    if (id !== 'POL') {
+      await page.getByRole('button', {name: /Change nation/}).click();
+      await picker.getByRole('button', {name, exact: true}).click();
+    }
+    await page.waitForFunction(id => {
+      const {atlas, view} = window.openGsgAtlasCheck;
+      const point = atlas.data.provinces[atlas.data.capitals[id]];
+      return document.querySelector('#atlas').dataset.player === id &&
+        Math.hypot(view.state().x - point[2], view.state().z - point[3]) < 1;
+    }, id);
+  }
+  await page.getByRole('button', {name: 'World view'}).click();
+  await page.waitForFunction(z => window.openGsgAtlasCheck.view.state().zoom === z, checks.initialZoom);
   await page.getByRole('button', {name: 'Zoom in'}).click();
   await page.waitForFunction(z => window.openGsgAtlasCheck.view.state().zoom > z, checks.initialZoom);
   await page.getByRole('button', {name: 'World view'}).click();
