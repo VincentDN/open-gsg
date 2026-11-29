@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {createReadStream, existsSync, statSync} from 'node:fs';
+import {mkdir} from 'node:fs/promises';
+import {join} from 'node:path';
 import {once} from 'node:events';
 import {chromium} from 'playwright';
 
@@ -84,8 +86,52 @@ try {
     }
     return samples.sort((a, b) => a - b)[samples.length >> 1];
   });
+  await page.getByRole('button', {name: /Change nation/}).click();
+  await picker.getByRole('button', {name: 'Poland', exact: true}).click();
+  await page.waitForFunction(() => {
+    const {atlas, view} = window.openGsgAtlasCheck;
+    const p = atlas.data.provinces[atlas.data.capitals.POL];
+    return Math.hypot(view.state().x - p[2], view.state().z - p[3]) < 1 && view.state().zoom > 1.8;
+  });
+  const [start, sea, land] = await page.evaluate(() => {
+    const {atlas, view, units} = window.openGsgAtlasCheck;
+    const u = units.units.find(unit => unit.id === 'POL');
+    const target = atlas.data.provinces[atlas.data.capitals.GER];
+    const water = atlas.worldPoint(18.1, 56.8);
+    if (atlas.hit(...water) !== -1) throw Error('Expected Baltic sea test fixture');
+    return [view.screenPoint(u.x, u.z), view.screenPoint(...water), view.screenPoint(target[2], target[3])];
+  });
+  await page.mouse.click(...start);
+  await page.waitForFunction(() => window.openGsgAtlasCheck.units.selection().length === 1);
+  await page.mouse.click(...sea, {button: 'right'});
+  await page.getByRole('status').filter({hasText: 'No land route'}).waitFor();
+  await page.mouse.click(...land, {button: 'right'});
+  await page.getByRole('status').filter({hasText: 'March order issued'}).waitFor();
+  await page.waitForFunction(() => {
+    const {atlas, units} = window.openGsgAtlasCheck;
+    const [unit] = units.selection();
+    const id = atlas.hit(unit.x, unit.z);
+    return id >= 0 && !unit.path.length && atlas.nations[atlas.data.provinces[id][1]].id === 'GER';
+  });
+  const screenshots = process.env.ATLAS_SCREENSHOT_DIR;
+  if (screenshots) {
+    await mkdir(screenshots, {recursive: true});
+    const regions = {
+      'central-europe': [17, 50.5], 'baltic-and-finland': [26, 59], balkans: [22, 43],
+      'middle-east': [43, 29], 'east-asia': [123, 37], africa: [20, 2], 'south-america': [-62, -18],
+    };
+    for (const [name, point] of Object.entries(regions)) {
+      await page.evaluate(point => {
+        const {atlas, view} = window.openGsgAtlasCheck;
+        const [x, z] = atlas.worldPoint(...point);
+        view.flyTo(x, z, .9);
+      }, point);
+      await page.waitForFunction(() => Math.abs(window.openGsgAtlasCheck.view.state().zoom - .9) < .001);
+      await page.screenshot({path: join(screenshots, name + '.png')});
+    }
+  }
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({scenario: 'world1936', capitals: checks.names, view: 'pass', labels: labels.length, medianDrawSubmissionMs: frameMs}));
+  console.log(JSON.stringify({scenario: 'world1936', capitals: checks.names, view: 'pass', route: 'land cross-border and sea refusal passed', labels: labels.length, medianDrawSubmissionMs: frameMs}));
 } finally {
   server.closeAllConnections();
   server.close();
