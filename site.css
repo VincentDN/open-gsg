@@ -53,12 +53,17 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .hero-layout { align-items: center; display: grid; gap: clamp(20px, 5vw, 72px); grid-template-columns: 0.88fr 1.25fr; padding-block: clamp(32px, 6vw, 88px); }
 h1, h2, h3 { font-family: var(--heading); font-weight: 600; margin: 0; }
 .hero h1 { font-size: clamp(2.8rem, 5.4vw, 5.25rem); letter-spacing: -.02em; line-height: 1.03; }
-.hero p { color: var(--muted); font-size: clamp(1.05rem, 1.65vw, 1.35rem); line-height: 1.45; margin: 22px 0 26px; max-width: 31ch; }
+.hero p { color: var(--muted); font-size: clamp(1.05rem, 1.65vw, 1.35rem); line-height: 1.45; margin: 22px 0 26px; max-width: 38ch; }
+.hero .hero-tagline { color: var(--ink); font: 500 clamp(1.45rem, 2.9vw, 2.5rem)/1.15 var(--heading); margin: 10px 0 0; }
+.hero .license-note { font-size: .9rem; margin: 16px 0 0; }
 .map-preview { background: #0c0e0e; border: 1px solid #546056; margin: 0; }
 .map-preview img { display: block; height: auto; width: 100%; }
 .map-preview figcaption { color: var(--muted); padding: 9px 12px; }
-.demos { padding-block: 48px; scroll-margin-top: 62px; }
-.demos h2, .document h1 { font-size: clamp(2rem, 4vw, 3rem); }
+.worldbuilding, .demos { padding-block: 48px; }
+.worldbuilding { border-bottom: 1px solid var(--line); }
+.demos { scroll-margin-top: 62px; }
+.section-intro { color: var(--muted); margin: 8px 0 0; }
+.worldbuilding h2, .demos h2, .document h1 { font-size: clamp(2rem, 4vw, 3rem); }
 .demo-card { align-items: center; background: var(--panel); border: 1px solid var(--line); display: flex; gap: 18px; justify-content: space-between; margin-top: 18px; padding: clamp(16px, 3vw, 30px); }
 .demo-card h3 { font-size: 1.65rem; }
 .demo-card p { color: var(--muted); margin: 7px 0 0; }
@@ -75,8 +80,6 @@ h1, h2, h3 { font-family: var(--heading); font-weight: 600; margin: 0; }
 
 @media (max-width: 720px) {
   .hero-layout { grid-template-columns: 1fr; }
-  .hero h1 { max-width: 17ch; }
-  .hero h1 br { display: none; }
   .site-header { font-size: .9rem; }
 }
 @media (max-width: 460px) {

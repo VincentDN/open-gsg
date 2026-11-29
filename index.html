@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="OpenGSG is an open-source grand strategy engine for the browser. Play the Poland 1936 demo and read the game design document.">
+  <meta name="description" content="OpenGSG is the open source (alt)history simulator. Fork the engine, mod a scenario, or play Poland 1936 in your browser.">
   <meta name="theme-color" content="#121817">
-  <title>OpenGSG | Grand strategy in your browser</title>
+  <title>OpenGSG | The open source (alt)history simulator</title>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Oswald:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="site.css">
 </head>
@@ -22,9 +22,11 @@
     <section class="hero">
       <div class="shell hero-layout">
         <div class="hero-copy">
-          <h1>Grand strategy<br>in your browser</h1>
-          <p>OpenGSG is an open-source engine for historical and alternate-history scenarios. Start in Poland on 1 January 1936.</p>
+          <h1>OpenGSG</h1>
+          <p class="hero-tagline">The open source (alt)history simulator</p>
+          <p>Open Grand Strategy Game (oGSG) is a platform for alternate-history worldbuilding. Pick a turning point and see where it takes you. Anyone can fork the engine, mod a scenario, or build a timeline of their own.</p>
           <a class="button" href="web/?scenario=poland1936">Play Poland 1936 <span aria-hidden="true">↗</span></a>
+          <p class="license-note">Released under the <a href="LICENSE">MIT open source license</a>. Base map data is <a href="DATA-LICENSE.md">CC BY 4.0</a>.</p>
         </div>
         <figure class="map-preview">
           <img src="assets/poland-1936.jpg" width="1280" height="720" alt="OpenGSG’s 1936 map of Poland and its neighbors with colored borders and army counters" fetchpriority="high">
@@ -33,8 +35,20 @@
       </div>
     </section>
 
+    <section class="shell worldbuilding" aria-labelledby="builders-heading">
+      <h2 id="builders-heading">oGSG for world builders</h2>
+      <article class="demo-card">
+        <div>
+          <h3>Build your own althistory focus trees</h3>
+          <p>Planned focus-tree tools will let you turn a historical turning point into branching decisions and define how each choice changes your world.</p>
+        </div>
+        <a class="button" href="docs/game-design.html">Read the Game Design Doc</a>
+      </article>
+    </section>
+
     <section class="shell demos" id="demos" aria-labelledby="demos-heading">
-      <h2 id="demos-heading">Playable demos</h2>
+      <h2 id="demos-heading">oGSG for players</h2>
+      <p class="section-intro">Play a free grand strategy demo in your browser.</p>
       <article class="demo-card">
         <div>
           <h3>Poland 1936</h3>
