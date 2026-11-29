@@ -98,3 +98,4 @@ shell.querySelector('#atlas-reset').addEventListener('click', view.reset);
 if (new URLSearchParams(location.search).has('check')) window.openGsgAtlasCheck = {atlas, view, labels, units};
 attachNationPicker(shell, atlas, view, units.setPlayer);
 view.onDraw(() => { status.hidden = true; canvas.dataset.ready = 'true'; });
+view.requestDraw();
