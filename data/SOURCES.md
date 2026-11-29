@@ -30,4 +30,8 @@ The files in [the frontier directory](scenarios/world1936/src/borders/) give the
 - Thin enclaves, islands, and frontier strips can gain or lose a grid cell. This particularly affects Fiume, Zara, Tangier, Narva and parts of the colonial mandates. Inspect them in the rendered map during the accuracy pass.
 - The Arabian protectorate boundaries and the East Asian inland divisions are generalized. The South American entries document the roadmap's approximation for Gran Chaco and Ecuador–Peru using modern geometry.
 
+### World 1936 bake
+
+The world bake uses public-domain Natural Earth 5.1.2 populated places, lakes, rivers and boundary layers, plus the Terrain Tiles Terrarium layer at zoom 4 under the attribution above. Terrain classes are derived from height for display. Strait links are scenario rules. The Panama and Suez canals are represented by the source coastlines at this resolution.
+
 Add a row here for every new third-party input. Only data whose terms allow publishing goes in this repository.
