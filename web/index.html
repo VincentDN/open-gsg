@@ -107,8 +107,10 @@
   </div>
 </div>
 <script type="module">
-  import('./js/main.js').catch(error => {
-    document.getElementById('start-msg').textContent = error.message;
+  const world = new URLSearchParams(location.search).get('scenario') === 'world1936';
+  import(world ? './js/atlas.js' : './js/main.js').catch(error => {
+    const status = document.getElementById('atlas-status') ?? document.getElementById('start-msg');
+    if (status) status.textContent = error.message;
     console.error(error);
   });
 </script>

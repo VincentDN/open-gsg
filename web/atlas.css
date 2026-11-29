@@ -1,0 +1,16 @@
+#atlas { color: #f4e9d2; font: 16px Barlow, system-ui, sans-serif; }
+#atlas-stage { position: fixed; inset: 0; z-index: 0; }
+#atlas-stage canvas { display: block; cursor: grab; touch-action: none; }
+#atlas-stage canvas:active { cursor: grabbing; }
+#atlas-stage canvas:focus-visible { outline-offset: -3px; outline: 2px solid #dbbd80; }
+.atlas-header { position: fixed; z-index: 2; inset: 0 0 auto; min-height: 52px; display: flex; align-items: center; gap: 20px; padding: 0 16px; background: #171d21ed; border-bottom: 1px solid #746348; }
+.atlas-header h1 { margin: 0; font: 600 20px Oswald, Barlow, sans-serif; }
+.atlas-header time { margin-left: auto; color: #dbc491; font-size: 14px; }
+.atlas-header a { color: #f4e9d2; font-size: 14px; }
+.atlas-header .atlas-brand { text-decoration: none; font-weight: 700; font-size: 17px; }
+.atlas-controls { position: fixed; z-index: 2; right: 12px; bottom: 12px; display: flex; gap: 4px; }
+.atlas-controls button { border: 1px solid #877453; padding: 8px 12px; min-width: 40px; color: inherit; background: #1b252a; cursor: pointer; }
+.atlas-controls button:hover { background: #344247; }
+#atlas-status { position: absolute; inset: 42% auto auto 50%; transform: translateX(-50%); padding: 14px; background: #172329; }
+#atlas-hover { position: fixed; z-index: 2; left: 12px; bottom: 12px; padding: 8px 12px; max-width: 47vw; background: #172329e8; pointer-events: none; }
+@media (max-width: 520px) { .atlas-header { gap: 10px; padding-inline: 9px; } .atlas-header h1 { font-size: 16px; } .atlas-header a { font-size: 12px; } .atlas-header time { font-size: 11px; } }
