@@ -90,7 +90,7 @@ Not selectable, coloured by ruler: British India (with today's Pakistan, Banglad
 
 ## 6. Engine changes
 
-Build the demo as a static, buildless folder `web/` (plain ES modules, three.js r169 vendored under MIT with its licence file, no npm at runtime). One `index.html`, a `?scenario=world1936` parameter (default) and `?scenario=poland1936` still working.
+Build the demo as a static, buildless folder `web/` (plain ES modules, three.js r169 vendored under MIT with its licence file, no npm at runtime). One `index.html`, a `?scenario=world1936` parameter (default) and `?scenario=poland1936` still working. In T1, Poland is the default until world support lands.
 
 - `world.js`: read `scenario.json` for the projection and grid; decode the two textures with `createImageBitmap(..., {colorSpaceConversion: 'none', premultiplyAlpha: 'none'})`; 16-bit ids; no distance transforms at load.
 - `map.js`: take the coast and nation border distance from the textures; province borders from a neighbour-id test in the shader; a colony shade (ruler colour mixed 35% towards paper); a plane of about 1,024 x 384 segments, or two levels of detail if frame time is above 16 ms on the test machine.
@@ -106,7 +106,7 @@ Build the demo as a static, buildless folder `web/` (plain ES modules, three.js 
 
 ## 8. Checks
 
-- `tools/check.mjs` (Playwright, headless, muted, 1280 x 720, device scale 1). Loads the page, waits for the map, then checks: no console errors; it picks Poland, then Japan, then Brazil and the camera reaches each capital; it orders one army across a land border and it arrives; it orders an army into the sea and gets "No land route"; frame time is under 16 ms at world zoom and province zoom. Prints a JSON summary of a few lines. Saves screenshots to a scratch folder, not the repository.
+- `tools/check.mjs` starts in T1 as a Poland smoke check. Run it with Playwright and its Chromium installed as local test tools. T9 extends it to the following world checks (headless, muted, 1280 x 720, device scale 1): no console errors; it picks Poland, then Japan, then Brazil and the camera reaches each capital; it orders one army across a land border and it arrives; it orders an army into the sea and gets "No land route"; frame time is under 16 ms at world zoom and province zoom. Prints a JSON summary of a few lines. Saves screenshots to a scratch folder, not the repository.
 - `tools/check-data.cjs`: every province has a nation, every selectable nation has at least one province, one army and a capital on land, every adjacency is two-way, `nations.json` ids are unique, total data under 12 MB.
 - Accuracy screenshots (task T9): Central Europe, the Baltic and Finland, the Balkans, the Middle East, East Asia, Africa, South America. Compared against the list in section 5.
 
@@ -116,7 +116,7 @@ One pull request each, in this order. "Reads" lists the only files to open. Data
 
 | # | Task | Reads | Writes | Done when |
 | --- | --- | --- | --- | --- |
-| T1 | Port the Poland engine to `web/`, with counters instead of models and nothing from section 2's leave-behind list | the five vdn-ww2044 `js/` files, `scenario.json` | `web/`, `web/vendor/` | Poland demo runs from `web/`, `check.mjs` passes for Poland |
+| T1 | Port the Poland engine to `web/`, with counters instead of models and nothing from section 2's leave-behind list | the five vdn-ww2044 `js/` files, `scenario.json` | `web/`, `web/vendor/`, `tools/check.mjs` | Poland demo runs from `web/`, `check.mjs` passes for Poland |
 | T2 | `nations.json` for 1936 | sections 4 and 5 | `data/scenarios/world1936/nations.json` | About 75 selectable entries plus rulers' colonies; `check-data.cjs` part for nations passes |
 | T3 | Ownership tables | sections 4 and 5, Natural Earth attribute lists (print the columns only, never whole GeoJSON) | `src/owners.csv`, `src/admin1-overrides.csv`, `src/names1936.csv` | Every Natural Earth country has an owner |
 | T4 | Hand-drawn 1936 borders | section 5, the Poland bake's frontier block | `src/borders/*.geojson`, `data/SOURCES.md` | Every item in the section 5 list has a file with a `source` |
