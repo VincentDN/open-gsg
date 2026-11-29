@@ -27,7 +27,7 @@ try {
   const page = await browser.newPage({viewport: {width: 1280, height: 720}, deviceScaleFactor: 1});
   const errors = [];
   const failedAssets = [];
-  page.on('pageerror', error => errors.push(error.message));
+  page.on('pageerror', error => { errors.push(error.message); console.error(error); });
   page.on('response', response => {
     if (response.url().includes('/open-gsg/') && response.status() >= 400) failedAssets.push(response.url());
   });
