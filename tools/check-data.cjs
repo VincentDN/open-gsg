@@ -143,3 +143,20 @@ if (existsSync(join(world, 'scenario.json'))) {
   assert(bytes < 12_000_000, 'Browser map data exceeds 12 MB');
   console.log(JSON.stringify({provinces: provinces.length, capitals: Object.keys(capitals).length, straitLinks: Object.keys(straitLinks).length, bytes, bake: 'pass'}));
 }
+
+const armiesFile = join(world, 'units.json');
+if (existsSync(armiesFile)) {
+  const units = JSON.parse(readFileSync(armiesFile, 'utf8')), count = new Map(), names = new Set();
+  for (const [name, id, kind, lon, lat, strength] of units) {
+    assert(typeof name === 'string' && name.trim() && byId.get(id)?.selectable, 'Invalid army name or nation');
+    assert(!names.has(id + ':' + name), `Duplicate army ${id} ${name}`);
+    names.add(id + ':' + name);
+    assert(['infantry', 'armour', 'mechanized'].includes(kind), 'Unknown army type');
+    assert(Number.isFinite(lon) && Math.abs(lon) <= 180 && Number.isFinite(lat) && lat >= -56 && lat <= 78, 'Invalid army coordinates');
+    assert(Number.isInteger(strength) && strength > 0, 'Invalid illustrative army strength');
+    count.set(id, (count.get(id) ?? 0) + 1);
+  }
+  assert.equal(count.size, selectable, 'Every selectable nation needs a starting army');
+  assert([...count.values()].every(n => n > 0 && n <= 6), 'Expected one to six armies per nation');
+  console.log(JSON.stringify({armies: units.length, nations: count.size, startingArmies: 'pass'}));
+}

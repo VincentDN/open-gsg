@@ -34,4 +34,6 @@ The files in [the frontier directory](scenarios/world1936/src/borders/) give the
 
 The world bake uses public-domain Natural Earth 5.1.2 populated places, lakes, rivers and boundary layers, plus the Terrain Tiles Terrarium layer at zoom 4 under the attribution above. Terrain classes are derived from height for display. Strait links are scenario rules. The Panama and Suez canals are represented by the source coastlines at this resolution.
 
+The World 1936 starting armies use the roster's baked province seats. Unit names and strengths are illustrative scenario values. The generator is `tools/make-units-1936.cjs`.
+
 Add a row here for every new third-party input. Only data whose terms allow publishing goes in this repository.

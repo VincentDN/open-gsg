@@ -28,3 +28,6 @@
 .atlas-picker [hidden] { display: none !important; }
 .atlas-nation-swatch { display: inline-block; width: 10px; height: 10px; margin-right: 6px; }
 @media (max-width: 520px) { #atlas-change-nation { padding: 5px; font-size: 11px; } }
+#atlas-stage .atlas-units { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#atlas-box { position: fixed; z-index: 1; pointer-events: none; border: 1px solid #ffe29f; background: #f8c57739; }
+#atlas-order-status { position: fixed; z-index: 2; top: 62px; left: 12px; padding: 7px 10px; background: #172329e8; pointer-events: none; }

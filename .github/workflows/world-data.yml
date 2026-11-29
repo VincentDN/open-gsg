@@ -5,6 +5,7 @@ on:
       - 'data/scenarios/world1936/**'
       - 'tools/check-data.cjs'
       - 'tools/check-world1936.mjs'
+      - 'tools/make-units-1936.cjs'
       - 'web/**'
       - '.github/workflows/world-data.yml'
 permissions:
@@ -24,3 +25,10 @@ jobs:
       - run: npm install --no-save --no-package-lock playwright@1.58.2
       - run: npx playwright install chromium
       - run: node tools/check-world1936.mjs
+        env:
+          ATLAS_SCREENSHOT_DIR: ${{ runner.temp }}/world1936-screens
+      - uses: actions/upload-artifact@v4
+        with:
+          name: world1936-accuracy-screens
+          path: ${{ runner.temp }}/world1936-screens
+          if-no-files-found: error

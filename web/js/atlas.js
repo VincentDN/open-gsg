@@ -1,5 +1,6 @@
 import {loadAtlas} from './atlas-data.js';
 import {attachAtlasLabels} from './labels.js';
+import {attachAtlasUnits} from './atlas-units.js';
 import {attachNationPicker} from './picker.js';
 import {createAtlasView} from './atlas-view.js';
 
@@ -29,7 +30,9 @@ shell.innerHTML = `
     <button type="button" data-zoom=".6667" aria-label="Zoom out">−</button>
     <button type="button" id="atlas-reset">World view</button>
   </div>
-  <output id="atlas-hover" hidden></output>`;
+  <output id="atlas-hover" hidden></output>
+  <output id="atlas-order-status" role="status" hidden></output>
+  <div id="atlas-box" hidden></div>`;
 document.body.replaceChildren(shell);
 
 const stage = shell.querySelector('#atlas-stage'), status = shell.querySelector('#atlas-status');
@@ -37,18 +40,25 @@ const [atlas] = await Promise.all([loadAtlas(), styled]);
 const view = createAtlasView(stage, atlas);
 const {canvas} = view;
 const labels = attachAtlasLabels(stage, atlas, view);
+const units = await attachAtlasUnits(stage, atlas, view, shell.querySelector('#atlas-order-status'), labels);
 const hover = shell.querySelector('#atlas-hover');
+const box = shell.querySelector('#atlas-box');
 let drag;
 canvas.addEventListener('pointerdown', event => {
   if (event.button !== 0) return;
   canvas.setPointerCapture(event.pointerId);
-  drag = {x: event.clientX, y: event.clientY};
+  drag = {x: event.clientX, y: event.clientY, start: {x: event.clientX, y: event.clientY}, box: event.shiftKey, moved: false};
   hover.hidden = true;
 });
 canvas.addEventListener('pointermove', ({clientX: x, clientY: y}) => {
   if (drag) {
-    view.dragBy(x - drag.x, y - drag.y);
-    drag = {x, y};
+    if (Math.hypot(x - drag.start.x, y - drag.start.y) > 4) drag.moved = true;
+    if (drag.box && drag.moved) {
+      box.hidden = false;
+      Object.assign(box.style, {left: Math.min(drag.start.x, x) + 'px', top: Math.min(drag.start.y, y) + 'px',
+        width: Math.abs(x - drag.start.x) + 'px', height: Math.abs(y - drag.start.y) + 'px'});
+    } else if (drag.moved) view.dragBy(x - drag.x, y - drag.y);
+    Object.assign(drag, {x, y});
     return;
   }
   const id = atlas.hit(...view.worldPoint(x, y)), province = atlas.data.provinces[id];
@@ -56,9 +66,19 @@ canvas.addEventListener('pointermove', ({clientX: x, clientY: y}) => {
   hover.hidden = !province;
   if (province) hover.textContent = `${province[0]} · ${atlas.nations[province[1]].name}`;
 });
-function stopDrag() { drag = undefined; }
-canvas.addEventListener('pointerup', stopDrag);
+function stopDrag() { drag = undefined; box.hidden = true; }
+canvas.addEventListener('pointerup', event => {
+  if (drag && event.button === 0) {
+    if (drag.box && drag.moved) units.boxSelect(drag.start, {x: event.clientX, y: event.clientY});
+    else if (!drag.moved) units.selectAt(event.clientX, event.clientY, event.shiftKey);
+  }
+  stopDrag();
+});
 canvas.addEventListener('pointercancel', stopDrag);
+canvas.addEventListener('contextmenu', event => {
+  event.preventDefault();
+  units.order(event.clientX, event.clientY);
+});
 canvas.addEventListener('pointerleave', () => { hover.hidden = true; view.setHover(-1); });
 canvas.addEventListener('wheel', event => {
   event.preventDefault();
@@ -75,6 +95,7 @@ canvas.addEventListener('keydown', event => {
 });
 for (const button of shell.querySelectorAll('[data-zoom]')) button.addEventListener('click', () => view.zoomAt(+button.dataset.zoom));
 shell.querySelector('#atlas-reset').addEventListener('click', view.reset);
-if (new URLSearchParams(location.search).has('check')) window.openGsgAtlasCheck = {atlas, view, labels};
-attachNationPicker(shell, atlas, view);
+if (new URLSearchParams(location.search).has('check')) window.openGsgAtlasCheck = {atlas, view, labels, units};
+attachNationPicker(shell, atlas, view, units.setPlayer);
 view.onDraw(() => { status.hidden = true; canvas.dataset.ready = 'true'; });
+view.requestDraw();
