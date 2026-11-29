@@ -9,6 +9,8 @@ on:
       - site.css
       - assets/**
       - web/**
+      - tools/prepare-assets.mjs
+      - tools/check.mjs
       - docs/game-design.html
       - docs/PLAN.md
       - data/**
@@ -36,6 +38,16 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/configure-pages@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Prepare licensed demo assets
+        run: node tools/prepare-assets.mjs
+      - name: Verify gameplay in Chromium
+        run: |
+          npm install --no-save --no-package-lock playwright@1.58.2
+          npx playwright install chromium
+          node tools/check.mjs
       - name: Stage static site
         run: |
           mkdir -p _site/docs _site/data/scenarios/poland1936

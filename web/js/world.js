@@ -94,7 +94,7 @@ const cell = (x, z) => {
 export function provinceAt(x, z) { const k = cell(x, z); return k < 0 ? -1 : G.pid[k]; }
 export const nationAt = (x, z) => { const p = provinceAt(x, z); return p < 0 ? -1 : PROVINCES[p].nation; };
 export const heightAt = (x, z) => sampleGrid(G, G.h, x, z);
-function sampleGrid(g, arr, x, z) {
+export function sampleGrid(g, arr, x, z) {
   const fx = (x + WORLD.w / 2) / g.sx, fz = (z + WORLD.d / 2) / g.sz;
   const i = Math.max(0, Math.min(g.cols - 2, Math.floor(fx))), j = Math.max(0, Math.min(g.rows - 2, Math.floor(fz)));
   const u = Math.min(1, Math.max(0, fx - i)), v = Math.min(1, Math.max(0, fz - j)), k = j * g.cols + i;

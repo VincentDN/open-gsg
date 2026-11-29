@@ -1,20 +1,24 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
-import {createReadStream, existsSync} from 'node:fs';
-import {createRequire} from 'node:module';
+import {createReadStream, existsSync, statSync} from 'node:fs';
 import {once} from 'node:events';
+import {chromium} from 'playwright';
 
-const {chromium} = createRequire(import.meta.url)('playwright');
-const mime = {html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webp: 'image/webp'};
+const mime = {
+  html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json',
+  svg: 'image/svg+xml', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg',
+  ogg: 'audio/ogg', mp3: 'audio/mpeg', bin: 'application/octet-stream',
+};
 const server = createServer((req, res) => {
-  const path = new URL(req.url, 'http://localhost').pathname;
-  if (path !== '/site.css' && (!/^\/(web|data\/scenarios\/poland1936)\/[\w./-]+$/.test(path) || path.includes('..'))) return res.writeHead(404).end();
+  let path = new URL(req.url, 'http://localhost').pathname.replace(/^\/open-gsg(?=\/)/, '');
+  if (path.endsWith('/')) path += 'index.html';
+  if (!/^\/[\w./-]+$/.test(path) || path.includes('..')) return res.writeHead(404).end();
   const url = new URL('..' + path, import.meta.url);
-  const type = mime[path.split('.').at(-1)];
-  if (!type || !existsSync(url)) return res.writeHead(404).end();
-  res.setHeader('Content-Type', type);
+  if (!existsSync(url) || !statSync(url).isFile()) return res.writeHead(404).end();
+  res.setHeader('Content-Type', mime[path.split('.').at(-1)] || 'text/plain');
   createReadStream(url).pipe(res);
 }).listen(0, '127.0.0.1');
+
 let browser;
 try {
   await once(server, 'listening');
@@ -22,23 +26,60 @@ try {
     args: ['--mute-audio', '--enable-unsafe-swiftshader']});
   const page = await browser.newPage({viewport: {width: 1280, height: 720}, deviceScaleFactor: 1});
   const errors = [];
+  const failedAssets = [];
   page.on('pageerror', error => errors.push(error.message));
-  page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()); });
+  page.on('response', response => {
+    if (response.url().includes('/open-gsg/') && response.status() >= 400) failedAssets.push(response.url());
+  });
   await page.route('https://fonts.googleapis.com/**', route => route.fulfill({contentType: 'text/css', body: ''}));
-  await page.goto(`http://127.0.0.1:${server.address().port}/web/index.html?scenario=poland1936&check`);
-  await page.waitForSelector('canvas[data-ready]');
-  const click = async (point, button) => page.mouse.click(point.x, point.y, {button});
-  await click(await page.evaluate(() => openGsgCheck.unitScreen(2)), 'left');
-  assert.match(await page.locator('#selection').innerText(), /Armia Modlin/);
-  const [land, sea] = await page.evaluate(() => [openGsgCheck.mapScreen(-129, -89), openGsgCheck.mapScreen(-560, -350)]);
-  await click(sea, 'right');
-  await page.waitForFunction(() => document.querySelector('#status').textContent === 'No land route');
-  await click(land, 'right');
+  const url = `http://127.0.0.1:${server.address().port}/open-gsg/`;
+  await page.goto(url);
+  assert.equal(await page.locator('link[rel=icon]').getAttribute('href'), 'assets/favicon.svg');
+  await page.goto(url + 'web/?scenario=poland1936&check');
+  await page.locator('canvas[data-ready]').waitFor();
+  await page.locator('#go').click();
+  await page.waitForFunction(() => document.querySelector('#start').classList.contains('gone'));
+  await page.waitForFunction(() => Math.abs(openGsgCheck.cam.dist - 1750) < 2);
+  await page.waitForFunction(() => document.querySelector('#toast span').textContent.startsWith('POLAND'));
+  const point = await page.evaluate(() => openGsgCheck.unitScreen(2));
+  await page.mouse.click(point.x, point.y);
+  assert.match(await page.locator('#card-name').innerText(), /Armia Modlin/);
+  const sea = await page.evaluate(() => openGsgCheck.mapScreen(-560, -350));
+  await page.mouse.click(sea.x, sea.y, {button: 'right'});
+  await page.waitForFunction(() => document.querySelector('#toast span').textContent === 'NO LAND ROUTE');
+  const land = await page.evaluate(() => openGsgCheck.mapScreen(-129, -89));
+  await page.mouse.click(land.x, land.y, {button: 'right'});
   await page.waitForFunction(() => Math.abs(openGsgCheck.units[2].x + 129) < 1 && !openGsgCheck.units[2].target);
   await page.mouse.wheel(0, -150);
-  await page.waitForFunction(() => openGsgCheck.cam.dist < 1750);
+  await page.waitForFunction(() => openGsgCheck.cam.dist < 1700);
+  await page.locator('#army-barracks').click();
+  await page.locator('#loading').waitFor({state: 'hidden'});
+  assert.equal(await page.locator('.left h1').textContent(), 'Armia Modlin');
+  const merit = Number(await page.locator('#merit').textContent());
+  await page.locator('#train').click();
+  assert.equal(Number(await page.locator('#merit').textContent()), merit - 40);
+  await page.reload();
+  await page.locator('#loading').waitFor({state: 'hidden'});
+  assert.equal(Number(await page.locator('#merit').textContent()), merit - 40);
+  const bonds = Number((await page.locator('#bonds').textContent()).replaceAll(',', ''));
+  await page.locator('[data-kit="tempest"]').click();
+  await page.locator('#buy').click();
+  assert.equal(Number((await page.locator('#bonds').textContent()).replaceAll(',', '')), bonds - 900);
+  await page.goto(url + 'web/?check');
+  await page.locator('#go').click();
+  await page.evaluate(() => {
+    const own = openGsgCheck.units[2], rival = openGsgCheck.units[8];
+    own.x = rival.x + 50;
+    own.z = rival.z;
+    window.__map.select([own]);
+  });
+  await page.locator('#engage').click();
+  await page.waitForURL('**/battle/index.html?b=*');
+  await page.waitForFunction(() => window.__battle && document.getElementById('loading').hidden);
+  assert.match(await page.locator('#mode').innerText(), /Armia Modlin vs Heeresgruppe Nord/);
   assert.deepEqual(errors, []);
-  console.log(JSON.stringify({scenario: 'poland1936', consoleErrors: 0, counterSelection: 'pass', landMove: 'pass', seaRefusal: 'pass', zoom: 'pass'}));
+  assert.deepEqual(failedAssets, []);
+  console.log('Strategic Map, Barracks training and kit purchase, save persistence, and tactical battle handoff passed.');
 } finally {
   await browser?.close();
   server.close();

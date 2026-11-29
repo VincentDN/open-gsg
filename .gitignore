@@ -1,0 +1,6 @@
+/web/audio/
+/web/barracks/data/soldiers.bin
+/web/barracks/data/tex*.webp
+/web/barracks/data/tex*.png
+/web/battle/sfx/*.mp3
+/web/battle/tex/**/*.webp
