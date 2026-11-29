@@ -1,0 +1,14 @@
+name: Inspect generated World 1936 garrisons
+on:
+  push:
+    branches: [codex/world1936-garrison-prep]
+permissions:
+  contents: read
+jobs:
+  generate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/make-units-1936.cjs
+      - run: sed -n 's/^  \[/UNIT|[/p' data/scenarios/world1936/units.json
