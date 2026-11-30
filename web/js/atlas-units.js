@@ -6,7 +6,7 @@ const PLATE_W = 69, PLATE_H = 26;
 const distance = (x, z) => Math.hypot(x, z);
 const format = new Intl.NumberFormat('en', {notation: 'compact', maximumFractionDigits: 1});
 
-export async function attachAtlasUnits(stage, atlas, view, status, labels) {
+export async function attachAtlasUnits(stage, atlas, view, status, labels, dossier) {
   const roster = await readAtlasFile('units.json');
   const nations = new Map(atlas.nations.map(n => [n.id, n]));
   const units = roster.map(([name, id, kind, lon, lat, strength]) => {
@@ -22,6 +22,22 @@ export async function attachAtlasUnits(stage, atlas, view, status, labels) {
   const selected = new Set(), route = createRouter(atlas);
   let screenPositions = new Map();
   const {left, width: worldWidth} = atlas.bounds;
+  const fileTitle = dossier.querySelector('h2');
+  const fileIcon = dossier.querySelector('use');
+  const fileNation = dossier.querySelector('[data-unit-nation]');
+  const fileStrength = dossier.querySelector('[data-strength]');
+  const fileCount = dossier.querySelector('[data-count]');
+  function updateDossier() {
+    const selection = [...selected];
+    const first = selection[0];
+    dossier.hidden = !first;
+    if (!first) return;
+    fileTitle.textContent = selection.length === 1 ? first.name : 'Army Group';
+    fileIcon.setAttribute('href', `img/icons.svg#i-${first.kind === 'infantry' ? 'helmet' : 'tank'}`);
+    fileNation.textContent = first.nation.name;
+    fileStrength.textContent = selection.reduce((total, army) => total + army.strength, 0).toLocaleString('en');
+    fileCount.textContent = selection.length;
+  }
   let player, camera, frame = 0, lastTime, notification;
   const wrapX = x => ((x - left) % worldWidth + worldWidth) % worldWidth + left;
   const deltaX = x => Math.abs(x) <= worldWidth / 2 ? x : x - Math.sign(x) * worldWidth;
@@ -47,7 +63,8 @@ export async function attachAtlasUnits(stage, atlas, view, status, labels) {
     ctx.font = '700 13px Barlow, system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const occupied = labels.visibleLabels().slice();
+    const occupied = [];
+    const labelBoxes = labels.visibleLabels();
     const friendly = units.filter(unit => unit.id === player);
     const foreign = zoom >= 1.45 ? units.filter(unit => unit.id !== player) : [];
     const offsets = [[0, 0], [0, -55], [0, 55], [-41, -32], [41, 32], [-76, 0], [76, 0], [-70, 45], [70, -45]];
@@ -56,10 +73,11 @@ export async function attachAtlasUnits(stage, atlas, view, status, labels) {
       if (baseX < -PLATE_W || baseX > width + PLATE_W || baseY < -PLATE_H || baseY > height + PLATE_H) continue;
       const tries = unit.id === player ? offsets : [[0, 0]];
       for (const [dx, dy] of tries) {
-        const x = baseX + dx, y = baseY + dy + (showModels ? 25 : 0);
-        const b = {left: x - PLATE_W / 2, right: x + PLATE_W / 2, top: y - PLATE_H / 2 - (showModels ? 45 : 0), bottom: y + PLATE_H / 2};
+        const x = baseX + dx, y = baseY + dy + (showModels ? 36 : 0);
+        const b = {left: x - PLATE_W / 2, right: x + PLATE_W / 2, top: y - PLATE_H / 2 - (showModels ? 53 : 0), bottom: y + PLATE_H / 2};
         if (b.top < 87 || b.bottom > height || b.left < 0 || b.right > width) continue;
-        if (occupied.some(a => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top)) continue;
+        const collides = a => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+        if (occupied.some(collides) || (unit.id !== player && labelBoxes.some(collides))) continue;
         occupied.push(b);
         screenPositions.set(unit, [x, y]);
         break;
@@ -69,7 +87,7 @@ export async function attachAtlasUnits(stage, atlas, view, status, labels) {
       if (!screenPositions.has(unit)) continue;
       const [x, y] = screenPositions.get(unit);
       const [baseX, baseY] = screenPoint(unit.x, unit.z);
-      const modelY = y - (showModels ? 25 : 0);
+      const modelY = y - (showModels ? 36 : 0);
       if (showModels) models.set(unit, x, modelY, zoom);
       if (x !== baseX || modelY !== baseY) {
         ctx.beginPath(); ctx.moveTo(baseX, baseY); ctx.lineTo(x, modelY);
@@ -147,6 +165,7 @@ export async function attachAtlasUnits(stage, atlas, view, status, labels) {
   function setPlayer(nation) {
     player = nation.id;
     selected.clear();
+    updateDossier();
     view.requestDraw();
   }
   function selectAt(x, y, add) {
@@ -154,13 +173,15 @@ export async function attachAtlasUnits(stage, atlas, view, status, labels) {
       const screen = screenPositions.get(unit);
       if (unit.id !== player || !screen) return false;
       const [sx, sy] = screen;
-      return Math.abs(x - sx) <= PLATE_W / 2 && Math.abs(y - sy) <= PLATE_H / 2;
+      if (Math.abs(x - sx) > PLATE_W / 2) return false;
+      return Math.abs(y - sy) <= PLATE_H / 2 || (camera.zoom >= .78 && Math.abs(y - (sy - 36)) <= 22);
     });
     if (!add) selected.clear();
     if (hit) {
       if (add && selected.has(hit)) selected.delete(hit);
       else selected.add(hit);
     }
+    updateDossier();
     view.requestDraw();
   }
   function boxSelect(a, b) {
@@ -172,6 +193,7 @@ export async function attachAtlasUnits(stage, atlas, view, status, labels) {
       const [x, y] = screen;
       if (x >= left && x <= right && y >= top && y <= bottom) selected.add(unit);
     }
+    updateDossier();
     view.requestDraw();
   }
   async function order(x, y) {

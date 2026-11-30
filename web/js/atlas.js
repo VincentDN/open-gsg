@@ -41,6 +41,14 @@ shell.innerHTML = `
   </div>
   <p class="atlas-help" id="atlas-help" hidden>Click to select · Shift-drag to group · Right-click to march</p>
   <output id="atlas-hover" hidden></output>
+  <aside class="card" id="atlas-unit-file" aria-live="polite" hidden>
+    <div class="card-head">
+      <svg class="unit-emblem" aria-hidden="true"><use></use></svg>
+      <div><h2></h2><p data-unit-nation></p></div>
+    </div>
+    <dl><dt>Strength</dt><dd data-strength></dd><dt>Selected</dt><dd data-count></dd></dl>
+    <p class="card-hint">Right-click land to march. Shift-click or shift-drag to add units.</p>
+  </aside>
   <div class="toast" id="atlas-order-status" role="status" hidden>
     <b class="tg-h">Field orders <i>Signal Corps</i></b><span></span>
   </div>
@@ -52,7 +60,7 @@ const [atlas] = await Promise.all([loadAtlas(), styled]);
 const view = createAtlasView(stage, atlas);
 const {canvas} = view;
 const labels = attachAtlasLabels(stage, atlas, view);
-const units = await attachAtlasUnits(stage, atlas, view, shell.querySelector('#atlas-order-status'), labels);
+const units = await attachAtlasUnits(stage, atlas, view, shell.querySelector('#atlas-order-status'), labels, shell.querySelector('#atlas-unit-file'));
 const hover = shell.querySelector('#atlas-hover');
 const box = shell.querySelector('#atlas-box');
 let drag;

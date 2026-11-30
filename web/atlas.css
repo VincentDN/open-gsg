@@ -44,3 +44,6 @@
   .atlas-topbar .date { font-size: 12px; }
   .atlas-mode { display: none; }
 }
+#atlas-unit-file .unit-emblem { width: 34px; height: 34px; flex: 0 0 34px; }
+#atlas:has(#atlas-unit-file:not([hidden])) #atlas-help { display: none; }
+#atlas:has(#atlas-unit-file:not([hidden])) #atlas-hover { bottom: 10px; }

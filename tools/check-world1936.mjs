@@ -100,7 +100,14 @@ try {
     const p = atlas.data.provinces[atlas.data.capitals.POL];
     return Math.hypot(view.state().x - p[2], view.state().z - p[3]) < 1 && view.state().zoom > 1.8;
   });
-  await page.waitForFunction(() => window.openGsgAtlasCheck.units.visibleModels() > 0);
+  await page.waitForFunction(() => window.openGsgAtlasCheck.units.visibleModels() > 0).catch(async error => {
+    console.error(await page.evaluate(() => {
+      const {view, units} = window.openGsgAtlasCheck;
+      return {camera: view.state(), player: document.querySelector('#atlas').dataset.player,
+        models: units.visibleModels(), counters: units.units.filter(unit => units.screenPosition(unit)).length};
+    }));
+    throw error;
+  });
   const [start, sea, land] = await page.evaluate(() => {
     const {atlas, view, units} = window.openGsgAtlasCheck;
     const u = units.units.find(unit => unit.id === 'POL');
@@ -117,6 +124,8 @@ try {
     });
   }), 'Every army should start on land owned by its nation');
   await page.mouse.click(...start);
+  await page.locator('#atlas-unit-file').waitFor();
+  assert.equal(await page.locator('[data-unit-nation]').textContent(), 'Poland');
   await page.waitForFunction(() => window.openGsgAtlasCheck.units.selection().length === 1);
   await page.mouse.click(...sea, {button: 'right'});
   await page.getByRole('status').filter({hasText: 'No land route'}).waitFor();
