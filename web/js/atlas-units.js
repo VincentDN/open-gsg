@@ -71,13 +71,15 @@ export async function attachAtlasUnits(stage, atlas, view, status, labels, dossi
     for (const unit of [...friendly, ...foreign]) {
       const [baseX, baseY] = screenPoint(unit.x, unit.z);
       if (baseX < -PLATE_W || baseX > width + PLATE_W || baseY < -PLATE_H || baseY > height + PLATE_H) continue;
-      const tries = unit.id === player ? offsets : [[0, 0]];
+      const tries = unit.id === player ? offsets : offsets.slice(0, 5);
       for (const [dx, dy] of tries) {
         const x = baseX + dx, y = baseY + dy + (showModels ? 36 : 0);
         const b = {left: x - PLATE_W / 2, right: x + PLATE_W / 2, top: y - PLATE_H / 2 - (showModels ? 53 : 0), bottom: y + PLATE_H / 2};
         if (b.top < 87 || b.bottom > height || b.left < 0 || b.right > width) continue;
         const collides = a => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
-        if (occupied.some(collides) || (unit.id !== player && labelBoxes.some(collides))) continue;
+        if (occupied.some(collides) || (unit.id !== player && labelBoxes.some(label =>
+          label.left < b.right && label.right > b.left && label.top < b.bottom && label.bottom > y - PLATE_H / 2
+        ))) continue;
         occupied.push(b);
         screenPositions.set(unit, [x, y]);
         break;

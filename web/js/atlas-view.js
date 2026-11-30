@@ -33,7 +33,7 @@ vec3 seaPaint(vec2 p, float coast, float px) {
   float whitecaps = fbm3(p * .67 + vec2(wash * 2.0, 0.0));
   float shelf = (1.0 - smoothstep(1.5, 13.0, dep + 3.5 * (wash - .5)));
   vec3 sea = mix(vec3(.065,.103,.133), vec3(.15,.225,.266), wash * .85);
-  sea = mix(sea, vec3(.46,.56,.60), shelf * (.22 + .56 * smoothstep(.34, .72, whitecaps)));
+  sea = mix(sea, vec3(.46,.56,.60), shelf * (.19 + .47 * smoothstep(.34, .72, whitecaps)));
   float contour = 1.0 - smoothstep(.23, .23 + px, abs(dep - 7.0 - (wash - .5) * 2.0));
   float wave = 1.0 - smoothstep(.035, .035 + px * .17, abs(fract(p.y * .47 + whitecaps * .52) - .5));
   wave *= smoothstep(.47, .67, vn(vec2(p.x * .27, p.y * .41)));

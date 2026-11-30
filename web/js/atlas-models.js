@@ -33,7 +33,7 @@ export function createAtlasModels(scene, view) {
     if (!root) {
       root = new T.Group();
       const skin = templates[unit.kind].clone();
-      skin.rotation.x = .30;
+      skin.rotation.x = .48;
       skin.position.y = .20;
       root.add(skin);
       const under = new T.Mesh(shadowGeometry, shadowMaterial);

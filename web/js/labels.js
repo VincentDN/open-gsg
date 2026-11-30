@@ -74,7 +74,7 @@ export function attachAtlasLabels(stage, atlas, view) {
         const nation = atlas.nations[country];
         if (!nation.selectable && zoom < .53) continue;
         const [sx, sy] = screenPoint(x, z);
-        label(nation.name.toUpperCase(), sx, sy, clamp(8 + size * zoom, 11, 30), clamp((5 - zoom) / 2, 0, 1));
+        label(nation.name.toUpperCase(), sx, sy, clamp(8 + size * (.23 + Math.sqrt(zoom) * .42), 11, 30), clamp((5 - zoom) / 2, 0, 1));
       }
     }
     if (zoom >= .82) {
