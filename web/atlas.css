@@ -3,17 +3,11 @@
 #atlas-stage canvas { display: block; cursor: grab; touch-action: none; }
 #atlas-stage canvas:active { cursor: grabbing; }
 #atlas-stage canvas:focus-visible { outline-offset: -3px; outline: 2px solid #dbbd80; }
-.atlas-header { position: fixed; z-index: 2; inset: 0 0 auto; min-height: 52px; display: flex; align-items: center; gap: 20px; padding: 0 16px; background: #171d21ed; border-bottom: 1px solid #746348; }
-.atlas-header h1 { margin: 0; font: 600 20px Oswald, Barlow, sans-serif; }
-.atlas-header time { margin-left: auto; color: #dbc491; font-size: 14px; }
-.atlas-header a { color: #f4e9d2; font-size: 14px; }
-.atlas-header .atlas-brand { text-decoration: none; font-weight: 700; font-size: 17px; }
 .atlas-controls { position: fixed; z-index: 2; right: 12px; bottom: 12px; display: flex; gap: 4px; }
 .atlas-controls button { border: 1px solid #877453; padding: 8px 12px; min-width: 40px; color: inherit; background: #1b252a; cursor: pointer; }
 .atlas-controls button:hover { background: #344247; }
 #atlas-status { position: absolute; inset: 42% auto auto 50%; transform: translateX(-50%); padding: 14px; background: #172329; }
 #atlas-hover { position: fixed; z-index: 2; left: 12px; bottom: 12px; padding: 8px 12px; max-width: 47vw; background: #172329e8; pointer-events: none; }
-@media (max-width: 520px) { .atlas-header { gap: 10px; padding-inline: 9px; } .atlas-header h1 { font-size: 16px; } .atlas-header a { font-size: 12px; } .atlas-header time { font-size: 11px; } }
 #atlas-stage .atlas-labels { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #atlas-change-nation, .atlas-picker button { border: 1px solid #8a7451; color: #f4e9d2; background: #24323a; padding: 7px 10px; cursor: pointer; }
 .atlas-picker { color: #f4e9d2; background: #1d2930; border: 1px solid #94784e; width: min(720px, calc(100vw - 40px)); max-height: 78vh; padding: 16px; font: 16px Barlow, system-ui, sans-serif; }
@@ -30,7 +24,26 @@
 @media (max-width: 520px) { #atlas-change-nation { padding: 5px; font-size: 11px; } }
 #atlas-stage .atlas-units { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #atlas-box { position: fixed; z-index: 1; pointer-events: none; border: 1px solid #ffe29f; background: #f8c57739; }
-#atlas-order-status { position: fixed; z-index: 2; top: 62px; left: 12px; padding: 7px 10px; background: #172329e8; pointer-events: none; }
 #atlas-hover { bottom: 45px; }
 .atlas-help { position: fixed; z-index: 2; left: 12px; bottom: 12px; margin: 0; padding: 4px 7px; max-width: min(65vw, 420px); color: #e5d8ba; background: #18232be8; font-size: 12px; line-height: 1.2; pointer-events: none; }
 @media (max-width: 520px) { .atlas-help { max-width: calc(100vw - 185px); } }
+
+#atlas .atlas-topbar { padding: 0 14px; }
+.atlas-topbar h1 { margin: 0; color: var(--ink); font: 600 19px Oswald, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.atlas-mode { color: var(--dim); font: 600 12px var(--mono); text-transform: uppercase; }
+#atlas .atlas-controls button, #atlas-change-nation { background: var(--paper), linear-gradient(#343a33,#1c2220); border: 1px solid var(--olive); color: var(--ink); box-shadow: inset 0 1px #ffffff13, 0 2px 4px #0009; }
+#atlas .atlas-picker { background: var(--paper), linear-gradient(#30352b,#1c211d); border-color: var(--olive); }
+#atlas .atlas-picker::backdrop { background: #11140fcc; }
+#atlas .atlas-picker button { background: #29312b; border-color: var(--olive); }
+#atlas .atlas-picker button:hover { background: #414a38; }
+#atlas-order-status[hidden] { display: none; }
+@media (max-width: 700px) {
+  #atlas .atlas-topbar { padding: 0 8px; }
+  .atlas-topbar .tb-centre { position: relative; left: auto; transform: none; height: 44px; padding: 0 7px; }
+  .atlas-topbar h1 { font-size: 15px; }
+  .atlas-topbar .date { font-size: 12px; }
+  .atlas-mode { display: none; }
+}
+#atlas-unit-file .unit-emblem { width: 34px; height: 34px; flex: 0 0 34px; }
+#atlas:has(#atlas-unit-file:not([hidden])) #atlas-help { display: none; }
+#atlas:has(#atlas-unit-file:not([hidden])) #atlas-hover { bottom: 10px; }

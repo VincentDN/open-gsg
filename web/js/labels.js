@@ -58,14 +58,14 @@ export function attachAtlasLabels(stage, atlas, view) {
       context.font = `${capital ? '700' : '600'} ${fontSize}px Oswald, system-ui, sans-serif`;
       const span = context.measureText(text).width;
       const b = {left: x - span / 2 - 4, right: x + span / 2 + 4, top: y - fontSize / 2 - 4, bottom: y + fontSize / 2 + 4};
-      if (b.left < 7 || b.right > width - 7 || b.top < 58 || b.bottom > height - 42 || boxes.some(other => overlaps(b, other))) return;
+      if (b.left < 7 || b.right > width - 7 || b.top < 92 || b.bottom > height - 42 || boxes.some(other => overlaps(b, other))) return;
       boxes.push({...b, text});
       context.globalAlpha = alpha;
       context.textAlign = 'center';
       context.textBaseline = 'middle';
       context.lineWidth = fontSize >= 18 ? 3 : 2;
-      context.strokeStyle = '#ece2c1';
-      context.fillStyle = capital ? '#191a18' : '#242c29';
+      context.strokeStyle = '#222726c9';
+      context.fillStyle = capital ? '#f1e7cd' : '#e2ddcf';
       context.strokeText(text, x, y);
       context.fillText(text, x, y);
     }
@@ -74,7 +74,7 @@ export function attachAtlasLabels(stage, atlas, view) {
         const nation = atlas.nations[country];
         if (!nation.selectable && zoom < .53) continue;
         const [sx, sy] = screenPoint(x, z);
-        label(nation.name.toUpperCase(), sx, sy, clamp(8 + size * zoom, 11, 30), clamp((5 - zoom) / 2, 0, 1));
+        label(nation.name.toUpperCase(), sx, sy, clamp(8 + size * (.23 + Math.sqrt(zoom) * .42), 11, 30), clamp((5 - zoom) / 2, 0, 1));
       }
     }
     if (zoom >= .82) {

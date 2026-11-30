@@ -138,6 +138,16 @@ if (existsSync(join(world, 'scenario.json'))) {
     assert.equal(header.toString('ascii', 0, 4), 'RIFF');
     assert.equal(header.toString('ascii', 8), 'WEBPVP8L', `${file} must be lossless WebP`);
   }
+  const inkFile = join(world, 'world1936.ink.webp');
+  if (existsSync(inkFile)) {
+    const image = readFileSync(inkFile);
+    assert.equal(image.toString('ascii', 8, 16), 'WEBPVP8L');
+    assert.equal(image[20], 0x2f);
+    const bits = image.readUInt32LE(21);
+    assert.equal((bits & 0x3fff) + 1, map.cols * 2);
+    assert.equal(((bits >>> 14) & 0x3fff) + 1, map.rows * 2);
+    textures.push('world1936.ink.webp');
+  }
   const bytes = ['scenario.json', 'nations.json', map.provinces, ...textures]
     .reduce((sum, file) => sum + statSync(join(world, file)).size, 0);
   assert(bytes < 12_000_000, 'Browser map data exceeds 12 MB');
