@@ -17,12 +17,21 @@ document.head.append(style);
 const shell = document.createElement('main');
 shell.id = 'atlas';
 shell.innerHTML = `
-  <header class="atlas-header">
-    <a class="atlas-brand" href="../">OpenGSG</a>
-    <h1>World 1936</h1>
-    <button type="button" id="atlas-change-nation" aria-label="Choose a nation">Choose a nation</button>
-    <time datetime="1936-01-01">1 January 1936</time>
+  <nav class="module-nav" aria-label="OpenGSG">
+    <a href="../">OpenGSG</a>
     <a href="../docs/game-design.html">Game Design Doc</a>
+    <a href="../#demos">Play for Free</a>
+    <a href="?scenario=poland1936">Poland 1936</a>
+  </nav>
+  <header class="topbar atlas-topbar">
+    <div class="tb-left">
+      <button type="button" id="atlas-change-nation" aria-label="Choose a nation">Choose a nation</button>
+    </div>
+    <div class="tb-centre">
+      <h1>World 1936</h1>
+      <time class="date" datetime="1936-01-01">1 January 1936</time>
+    </div>
+    <div class="tb-right"><span class="atlas-mode">Strategic Map</span></div>
   </header>
   <div id="atlas-stage"><div id="atlas-status" role="status">Loading world map…</div></div>
   <div class="atlas-controls" aria-label="Map controls">
@@ -32,7 +41,9 @@ shell.innerHTML = `
   </div>
   <p class="atlas-help" id="atlas-help" hidden>Click to select · Shift-drag to group · Right-click to march</p>
   <output id="atlas-hover" hidden></output>
-  <output id="atlas-order-status" role="status" hidden></output>
+  <div class="toast" id="atlas-order-status" role="status" hidden>
+    <b class="tg-h">Field orders <i>Signal Corps</i></b><span></span>
+  </div>
   <div id="atlas-box" hidden></div>`;
 document.body.replaceChildren(shell);
 

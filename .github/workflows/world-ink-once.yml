@@ -1,23 +1,24 @@
-name: Bake World 1936 high-detail cartography
+name: Review painted World 1936 map
 on:
   push:
     branches: [codex/world1936-map-art]
 permissions:
-  contents: write
+  contents: read
 jobs:
-  bake:
-    if: contains(github.event.head_commit.message, '[bake ink]')
+  review:
+    if: contains(github.event.head_commit.message, '[review ink]')
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          command -v cwebp || { sudo apt-get update -qq && sudo apt-get install -y webp; }
-          npm install --no-save --no-package-lock pngjs@7
-          bash tools/prepare-world1936.sh "$RUNNER_TEMP/world1936"
-          node tools/bake-world1936-ink.cjs "$RUNNER_TEMP/world1936"
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/scenarios/world1936/world1936.ink.webp
-          git commit -m 'Bake double-resolution World 1936 contours'
-          git push origin HEAD:refs/heads/codex/world1936-map-art
+      - run: npm install --no-save --no-package-lock playwright@1.58.2
+      - run: npx playwright install chromium
+      - run: node tools/check-data.cjs
+      - run: node tools/check-world1936.mjs
+        env:
+          ATLAS_SCREENSHOT_DIR: ${{ runner.temp }}/atlas
+      - name: Render the Poland crop and regional view for review
+        run: |
+          command -v montage || { sudo apt-get update -qq && sudo apt-get install -y imagemagick; }
+          montage "$RUNNER_TEMP"/atlas/poland-units.png "$RUNNER_TEMP"/atlas/central-europe.png -thumbnail 820x470 -geometry +4+4 -tile 1x -background '#1b211e' -quality 78 "$RUNNER_TEMP/atlas-review.jpg"
+          base64 -w 180 "$RUNNER_TEMP/atlas-review.jpg" | sed 's/^/ATLAS_ART|/'

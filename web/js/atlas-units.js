@@ -1,7 +1,8 @@
 import {readAtlasFile} from './atlas-data.js';
+import {createAtlasModels} from './atlas-models.js';
 import {createRouter} from './route.js';
 
-const PLATE_W = 58, PLATE_H = 22;
+const PLATE_W = 69, PLATE_H = 26;
 const distance = (x, z) => Math.hypot(x, z);
 const format = new Intl.NumberFormat('en', {notation: 'compact', maximumFractionDigits: 1});
 
@@ -17,6 +18,7 @@ export async function attachAtlasUnits(stage, atlas, view, status, labels) {
   layer.setAttribute('aria-hidden', 'true');
   stage.append(layer);
   const ctx = layer.getContext('2d');
+  const models = createAtlasModels(view.scene, view);
   const selected = new Set(), route = createRouter(atlas);
   let screenPositions = new Map();
   const {left, width: worldWidth} = atlas.bounds;
@@ -26,7 +28,7 @@ export async function attachAtlasUnits(stage, atlas, view, status, labels) {
 
   function say(message) {
     status.hidden = false;
-    status.textContent = message;
+    status.querySelector('span').textContent = message;
     clearTimeout(notification);
     notification = setTimeout(() => { status.hidden = true; }, 3500);
   }
@@ -39,22 +41,24 @@ export async function attachAtlasUnits(stage, atlas, view, status, labels) {
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, width, height);
     screenPositions = new Map();
+    models.clear();
+    const showModels = zoom >= .78;
     if (!player) return;
-    ctx.font = '700 11px Barlow, system-ui, sans-serif';
+    ctx.font = '700 13px Barlow, system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     const occupied = labels.visibleLabels().slice();
     const friendly = units.filter(unit => unit.id === player);
     const foreign = zoom >= 1.45 ? units.filter(unit => unit.id !== player) : [];
-    const offsets = [[0, 0], [0, -26], [0, 26], [-34, -26], [34, 26], [-62, 0], [62, 0], [0, -51], [0, 51]];
+    const offsets = [[0, 0], [0, -55], [0, 55], [-41, -32], [41, 32], [-76, 0], [76, 0], [-70, 45], [70, -45]];
     for (const unit of [...friendly, ...foreign]) {
       const [baseX, baseY] = screenPoint(unit.x, unit.z);
       if (baseX < -PLATE_W || baseX > width + PLATE_W || baseY < -PLATE_H || baseY > height + PLATE_H) continue;
       const tries = unit.id === player ? offsets : [[0, 0]];
       for (const [dx, dy] of tries) {
-        const x = baseX + dx, y = baseY + dy;
-        const b = {left: x - PLATE_W / 2, right: x + PLATE_W / 2, top: y - PLATE_H / 2, bottom: y + PLATE_H / 2};
-        if (b.top < 55 || b.bottom > height || b.left < 0 || b.right > width) continue;
+        const x = baseX + dx, y = baseY + dy + (showModels ? 25 : 0);
+        const b = {left: x - PLATE_W / 2, right: x + PLATE_W / 2, top: y - PLATE_H / 2 - (showModels ? 45 : 0), bottom: y + PLATE_H / 2};
+        if (b.top < 87 || b.bottom > height || b.left < 0 || b.right > width) continue;
         if (occupied.some(a => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top)) continue;
         occupied.push(b);
         screenPositions.set(unit, [x, y]);
@@ -65,8 +69,10 @@ export async function attachAtlasUnits(stage, atlas, view, status, labels) {
       if (!screenPositions.has(unit)) continue;
       const [x, y] = screenPositions.get(unit);
       const [baseX, baseY] = screenPoint(unit.x, unit.z);
-      if (x !== baseX || y !== baseY) {
-        ctx.beginPath(); ctx.moveTo(baseX, baseY); ctx.lineTo(x, y);
+      const modelY = y - (showModels ? 25 : 0);
+      if (showModels) models.set(unit, x, modelY, zoom);
+      if (x !== baseX || modelY !== baseY) {
+        ctx.beginPath(); ctx.moveTo(baseX, baseY); ctx.lineTo(x, modelY);
         ctx.strokeStyle = '#e1c388'; ctx.lineWidth = 1; ctx.stroke();
       }
       if (selected.has(unit) && unit.path.length) {
@@ -85,26 +91,32 @@ export async function attachAtlasUnits(stage, atlas, view, status, labels) {
         ctx.stroke();
         ctx.setLineDash([]);
       }
-      ctx.fillStyle = '#111b22';
-      ctx.fillRect(x - PLATE_W / 2 + 1, y - PLATE_H / 2 + 2, PLATE_W, PLATE_H);
+      ctx.save();
+      ctx.shadowColor = '#0a0e10e0';
+      ctx.shadowBlur = 7;
+      ctx.shadowOffsetX = 2;
+      ctx.shadowOffsetY = 4;
+      ctx.fillStyle = '#1a2022';
+      ctx.fillRect(x - PLATE_W / 2 - 1, y - PLATE_H / 2 - 1, PLATE_W + 2, PLATE_H + 2);
+      ctx.restore();
       ctx.fillStyle = unit.nation.color;
       ctx.fillRect(x - PLATE_W / 2, y - PLATE_H / 2, PLATE_W, PLATE_H);
       ctx.strokeStyle = selected.has(unit) ? '#ffe29f' : '#271e17';
-      ctx.lineWidth = selected.has(unit) ? 2 : 1;
+      ctx.lineWidth = selected.has(unit) ? 3.5 : 2.5;
       ctx.strokeRect(x - PLATE_W / 2, y - PLATE_H / 2, PLATE_W, PLATE_H);
       ctx.fillStyle = '#172128';
       ctx.fillRect(x + 1, y - PLATE_H / 2 + 2, PLATE_W / 2 - 3, PLATE_H - 4);
       ctx.fillStyle = '#fff2da';
-      ctx.fillText(format.format(unit.strength), x + 15, y + .25);
+      ctx.fillText(format.format(unit.strength), x + 16, y + .5);
       ctx.strokeStyle = '#1b2428';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(x - 22, y - 5, 17, 10);
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x - 26, y - 6, 21, 12);
       ctx.beginPath();
       if (unit.kind !== 'armour') {
-        ctx.moveTo(x - 22, y - 5); ctx.lineTo(x - 5, y + 5);
-        ctx.moveTo(x - 5, y - 5); ctx.lineTo(x - 22, y + 5);
+        ctx.moveTo(x - 26, y - 6); ctx.lineTo(x - 5, y + 6);
+        ctx.moveTo(x - 5, y - 6); ctx.lineTo(x - 26, y + 6);
       }
-      if (unit.kind !== 'infantry') ctx.ellipse(x - 13.5, y, 5.5, 2.2, 0, 0, 2 * Math.PI);
+      if (unit.kind !== 'infantry') ctx.ellipse(x - 15.5, y, 6.2, 2.8, 0, 0, 2 * Math.PI);
       ctx.stroke();
     }
   }
@@ -128,14 +140,14 @@ export async function attachAtlasUnits(stage, atlas, view, status, labels) {
         }
       }
     }
-    paint();
+    view.requestDraw();
     if (units.some(unit => unit.path.length && !unit.waiting)) frame = requestAnimationFrame(tick);
     else lastTime = undefined;
   }
   function setPlayer(nation) {
     player = nation.id;
     selected.clear();
-    paint();
+    view.requestDraw();
   }
   function selectAt(x, y, add) {
     const hit = units.findLast(unit => {
@@ -149,7 +161,7 @@ export async function attachAtlasUnits(stage, atlas, view, status, labels) {
       if (add && selected.has(hit)) selected.delete(hit);
       else selected.add(hit);
     }
-    paint();
+    view.requestDraw();
   }
   function boxSelect(a, b) {
     const [left, right] = [Math.min(a.x, b.x), Math.max(a.x, b.x)];
@@ -160,7 +172,7 @@ export async function attachAtlasUnits(stage, atlas, view, status, labels) {
       const [x, y] = screen;
       if (x >= left && x <= right && y >= top && y <= bottom) selected.add(unit);
     }
-    paint();
+    view.requestDraw();
   }
   async function order(x, y) {
     if (!selected.size) return;
@@ -184,5 +196,5 @@ export async function attachAtlasUnits(stage, atlas, view, status, labels) {
     say(accepted ? 'March order issued' : 'No land route');
   }
 
-  return {setPlayer, selectAt, boxSelect, order, units, screenPosition: unit => screenPositions.get(unit), selection: () => [...selected]};
+  return {visibleModels: models.visible, setPlayer, selectAt, boxSelect, order, units, screenPosition: unit => screenPositions.get(unit), selection: () => [...selected]};
 }

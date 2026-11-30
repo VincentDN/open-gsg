@@ -24,9 +24,12 @@ async function decode(file, width, height) {
 export async function loadAtlas() {
   const scenario = await readAtlasFile('scenario.json');
   const {map} = scenario;
-  const [nations, data, ids, height] = await Promise.all([
+  const [nations, data, ids, height, ink] = await Promise.all([
     readAtlasFile(scenario.nations), readAtlasFile(map.provinces),
     decode(map.ids, map.cols, map.rows), decode(map.height, map.cols, map.rows),
+    readAtlasFile('world1936.ink.webp', 'blob').then(blob => createImageBitmap(blob, {
+      colorSpaceConversion: 'none', premultiplyAlpha: 'none',
+    })).catch(() => null),
   ]);
   const scale = map.units_per_degree;
   const left = -180 * scale, right = 180 * scale;
@@ -39,5 +42,5 @@ export async function loadAtlas() {
     const k = (row * map.cols + col) * 4;
     return (ids[k] << 8 | ids[k + 1]) - 1;
   }
-  return {scenario, nations, data, ids, height, bounds: {left, right, top, bottom, width, depth}, hit, worldPoint};
+  return {scenario, nations, data, ids, height, ink, bounds: {left, right, top, bottom, width, depth}, hit, worldPoint};
 }

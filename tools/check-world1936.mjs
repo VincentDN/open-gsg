@@ -38,6 +38,10 @@ try {
   assert.equal(await page.locator('#demos').getByRole('link', {name: /Play World 1936/}).getAttribute('href'), 'web/?scenario=world1936');
   await page.goto(root + 'web/?check');
   await page.locator('#atlas-stage canvas[data-ready]').waitFor();
+  assert(await page.evaluate(() => {
+    const {atlas, view} = window.openGsgAtlasCheck;
+    return view.inkReady && atlas.ink.width === 8192 && atlas.ink.height === 3072;
+  }), 'The 8192 × 3072 map art must load in Chromium');
   const checks = await page.evaluate(() => {
     const {atlas, view} = window.openGsgAtlasCheck;
     const names = ['POL', 'JPN', 'BRA'].map(id => {
@@ -96,6 +100,7 @@ try {
     const p = atlas.data.provinces[atlas.data.capitals.POL];
     return Math.hypot(view.state().x - p[2], view.state().z - p[3]) < 1 && view.state().zoom > 1.8;
   });
+  await page.waitForFunction(() => window.openGsgAtlasCheck.units.visibleModels() > 0);
   const [start, sea, land] = await page.evaluate(() => {
     const {atlas, view, units} = window.openGsgAtlasCheck;
     const u = units.units.find(unit => unit.id === 'POL');
@@ -129,7 +134,7 @@ try {
     await page.getByRole('status').filter({hasText: 'March order issued'}).waitFor({state: 'hidden'});
     await mkdir(screenshots, {recursive: true});
     const regions = {
-      'central-europe': [17, 50.5, 1.28], 'baltic-and-finland': [26, 59, 1.28], balkans: [22, 43, 1.28],
+      'poland-units': [20.5, 52.0, 3.6], 'central-europe': [17, 50.5, 1.28], 'baltic-and-finland': [26, 59, 1.28], balkans: [22, 43, 1.28],
       'middle-east': [43, 29, .9], 'east-asia': [123, 37, .9], africa: [20, 2, .68], 'south-america': [-62, -18, .68],
     };
     for (const [name, point] of Object.entries(regions)) {
@@ -172,7 +177,7 @@ try {
     while (view.state().zoom < 4.49) await new Promise(requestAnimationFrame);
     return {world, province: await median()};
   });
-  console.log(JSON.stringify({viewport: '1280x720', completedDrawMs: drawMs}));
+  console.log(JSON.stringify({viewport: '1280x720', completedDrawMs: drawMs, art: '8192x3072 with 3D models'}));
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({scenario: 'world1936', capitals: checks.names, view: 'pass', route: 'land cross-border and sea refusal passed', labels: labels.length, medianDrawSubmissionMs: frameMs}));
 } finally {

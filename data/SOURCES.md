@@ -36,4 +36,6 @@ The world bake uses public-domain Natural Earth 5.1.2 populated places, lakes, r
 
 The World 1936 starting armies use the roster's baked province seats. Unit names and strengths are illustrative scenario values. The generator is `tools/make-units-1936.cjs`.
 
+The visual coast, country and province contours are baked separately at 8192 × 3072 with `tools/bake-world1936-ink.cjs`. The projection, province seats, historical overlays and Natural Earth sources match the route data. The movement grid remains 4096 × 1536.
+
 Add a row here for every new third-party input. Only data whose terms allow publishing goes in this repository.
