@@ -1,0 +1,23 @@
+name: Bake World 1936 high-detail cartography
+on:
+  push:
+    branches: [codex/world1936-map-art]
+permissions:
+  contents: write
+jobs:
+  bake:
+    if: contains(github.event.head_commit.message, '[bake ink]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          command -v cwebp || { sudo apt-get update -qq && sudo apt-get install -y webp; }
+          npm install --no-save --no-package-lock pngjs@7
+          bash tools/prepare-world1936.sh "$RUNNER_TEMP/world1936"
+          node tools/bake-world1936-ink.cjs "$RUNNER_TEMP/world1936"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/scenarios/world1936/world1936.ink.webp
+          git commit -m 'Bake double-resolution World 1936 contours'
+          git push origin HEAD:refs/heads/codex/world1936-map-art
