@@ -1,149 +1,185 @@
-# Plan: the 1936 world map demo
+# Plan: the 1936 world map demo (revision 2)
 
-From the Poland 1936 scenario to the whole world on 1 January 1936. The player picks any nation and moves its armies around. Written 29 November 2026 for the implementing agents (Sol agents, Claude Code, Codex). Read this file, then only the files your task names.
+From the Poland 1936 scenario to the whole world on 1 January 1936. The player picks a nation and moves its armies around. Nothing else.
+
+Revision 2, 7 December 2026. It replaces revision 1 (29 November 2026, PR #2). Everything built against revision 1 came from Codex and is being deprecated (section 2); this revision starts again from the Claude-written Poland slice. Read this file, then only the files your task names.
 
 ## 1. Goal and scope
 
-**Demo:** a static browser page in this repository. It opens on a nation picker, shows the painted world map on 1 January 1936 with every nation in its 1936 borders, and lets the player select their own armies and send them anywhere on land.
+**Demo:** a static browser page. It opens on a nation picker, shows the painted world map on 1 January 1936 with every nation in its 1936 borders, and lets the player select their own armies and send them anywhere on land.
 
 **In scope**
 
-- World map: terrain, seas, rivers, lakes, nation fills, province and nation borders, names. Same painted look as the Poland slice.
-- About 75 selectable nations (sovereign states and dominions in 1936, section 4). Colonies, mandates and protectorates are drawn in a lighter shade of their ruler's colour and are not selectable.
-- Armies on the map: one to six per selectable nation, placed at real garrison towns.
-- Moving armies: click or box-select your own armies, right-click a land target, and they march along a land route. A target in the sea is refused with a short message.
-- Camera: pan, zoom from the whole world down to province level, a fly-to of your capital after you pick a nation.
+- World map: terrain, seas, rivers, lakes, nation fills, province and nation borders, names. Same painted look as the Poland slice in vdn-ww2044.
+- About 75 selectable nations (section 6). Colonies, mandates and protectorates are drawn in a lighter shade of their ruler's colour and are not selectable.
+- Armies: one to six per selectable nation, at garrison towns, shown as flat counters.
+- Moving armies: click or box-select your own armies, right-click a land target, and they march along a land route. A sea target gets "No land route".
+- Camera: pan, zoom from the whole world down to province level, fly to the capital after picking a nation.
 
-**Out of scope (do not build):** combat, the economy, research, diplomacy, AI opponents, the clock's effects, saving, naval units, sound and music, the mod loader. The clock may be shown, but nothing happens over time except marching.
+**Out of scope (do not build):** combat, economy, research, diplomacy, AI, time effects, saving, naval units, sound and music, 3D models, a top bar with resources, a waving flag, a barracks, a battle mode, the mod loader, a beta channel. A date may be shown as static text.
 
-**Budget:** each task in section 9 fits one session on a $20 plan (Claude Pro or ChatGPT Plus), lands as one pull request, and changes fewer than about 600 lines.
+## 2. Deprecating the Codex work
 
-## 2. Starting point
+Codex (ChatGPT) wrote everything on `main` after PR #3. Vincent judged it poor, so all of it is deprecated. Nothing built on it carries forward, and agents must not read it for reference.
 
-Already in this repository:
+### 2.1 How the authorship was established
+
+- Pull requests #4 to #14 came from `codex/*` branches.
+- Thirteen commits went straight to `main` between PRs #4 and #5 (29 November, 10:38 to 13:26 CET) with Vincent's identity and no Claude trailer. They build on the Codex T1 port and match its style, so they are treated as Codex work.
+- Claude's commits all carry `Claude <noreply@anthropic.com>` and a `Claude-Session` trailer: `036d7d7`, `5acc83e`, `b37f75a`, `ba35c8e` (PRs #1 to #3). The tree at `ba35c8e` is the last Claude-only state.
+
+### 2.2 Codex inventory
+
+| Source | Files on `main` today |
+| --- | --- |
+| PR #4, T1 engine port | `web/` (engine, `index.html`, `style.css`, `img/`, `vendor/`), `tools/check.mjs` |
+| Direct commits to `main` (`bd9757d` to `9835749`) | `index.html`, `site.css`, `assets/`, `.gitignore`, `docs/game-design.html`, `docs/DESKTOP-HANDOFF.md`, `.github/workflows/pages.yml`, `.github/workflows/beta.yml`, `tools/prepare-assets.mjs`, `web/js/audio.js`, `web/js/models.js`, `web/img/icons.svg`, `web/barracks/`, `web/battle/`, `web/ASSET-CREDITS.md`, `web/README.md`; edits to `README.md`, `docs/PLAN.md`, `docs/WORLD-1936-PLAN.md` |
+| PRs #5 to #8, T2 to T5 data and bake | all of `data/scenarios/world1936/` (`nations.json`, `scenario.json`, `units.json`, `src/owners.csv`, `src/admin1-overrides.csv`, `src/names1936.csv`, 15 files in `src/borders/`, four baked files), `tools/bake-world1936.cjs`, `tools/world1936-*.cjs`, `tools/prepare-world1936.sh`, `tools/check-data.cjs`, `tools/check-world1936.mjs`, `.github/workflows/world-data.yml`; additions to `data/SOURCES.md` |
+| PRs #9 to #13, T6 to T10 renderer, labels, picker, armies, publishing | `web/js/atlas.js`, `atlas-data.js`, `atlas-view.js`, `atlas-units.js`, `labels.js`, `picker.js`, `route.js`, `web/atlas.css`, `tools/make-units-1936.cjs` |
+| PR #14, map art | `tools/bake-world1936-ink.cjs`, `world1936.ink.webp`, `web/js/atlas-models.js`, `web/js/map-noise.js`, changes across `web/js/` |
+| Unmerged branches | `beta`, all 14 `codex/*` branches |
+
+About 11 MB of tracked files, of which 9 MB is baked world data.
+
+Claude-written and kept: `LICENSE`, `DATA-LICENSE.md`, `data/scenarios/poland1936/`, `tools/bake-poland1936.cjs`, and the `ba35c8e` versions of `README.md`, `docs/PLAN.md` and `data/SOURCES.md`.
+
+### 2.3 Recommendation: archive by tag, then remove from `main`
+
+1. Tag the current `main` as `archive/codex-2026-12-07`, and tag each unmerged `codex/*` branch head and `beta` as `archive/codex-<branch>`. Tags keep every byte recoverable at no cost.
+2. In one pull request (task D0), delete every Codex file listed above and restore `README.md`, `docs/PLAN.md` and `data/SOURCES.md` to their `ba35c8e` versions. Mostly deletions, so it is cheap.
+3. Delete the `beta` and `codex/*` branches once the tags exist.
+4. Vincent turns off GitHub Pages in the repository settings (Settings, then Pages), because removing the workflow leaves the last Codex build online. The demo moves to vincentdenil.com (section 9).
+
+**Why not a `deprecated/` folder:** agents would find it and read it (tokens spent on code we do not want copied), GitHub Pages or a copy step could still serve it, and 11 MB would stay in every checkout. The tag gives the same recoverability.
+
+**One caution:** `web/barracks/` and `web/battle/` brought WW2044 material (the strategic map's audio and model code, Riposte-derived soldier art, sound credits) into this public repository, which revision 1 had ruled out. Removing it from `main` does not remove it from public history. Rewriting history is a separate decision for Vincent; this plan does not do it.
+
+## 3. Starting point
 
 - `data/scenarios/poland1936/`: baked Poland map (1536 x 1024 cells, 297 provinces, 122 rivers, 15 nations) and `scenario.json`.
-- `tools/bake-poland1936.cjs`: the bake. It rasterises Natural Earth countries, applies hand-digitised 1936 frontiers, shares each nation's cells out to the nearest seat town (Voronoi within a nation), samples Terrain Tiles for height and writes a WebP plus JSON. **The world bake follows the same method.**
+- `tools/bake-poland1936.cjs`: rasterises Natural Earth countries, applies hand-digitised 1936 frontiers, gives each nation's cells to the nearest seat town (Voronoi within a nation), samples Terrain Tiles for height, writes WebP plus JSON. The world bake follows the same method.
+- The engine, written by Claude for Vincent: vdn-ww2044 `projects/total-war/strategic-map/js/` (`world.js`, `map.js`, `overlay.js`, `units.js`, `main.js`, about 1,100 lines, buildless three.js r169). It comes over under MIT. **Leave behind:** `audio.js` and all audio, 3D models and `GLTFLoader`, the YouTube soundtrack, the PSD tools, Engage and fog of war, and the WW2044 names and branding.
 
-The engine is in the private repository vdn-ww2044 under `projects/total-war/strategic-map/js/` (`world.js`, `map.js`, `overlay.js`, `units.js`, `main.js`, about 1,100 lines of buildless three.js r169). Vincent wrote it, so it can come over under MIT. **Leave behind:** the WW2044 3D models and unit renders, the audio and the YouTube soundtrack, the PSD tools, the battle hand-off ("Engage"), and the WW2044 names and branding. Use simple original unit counters instead (section 7).
-
-What has to change for a world map:
+What changes for a world map:
 
 | Poland slice | World demo | Why |
 | --- | --- | --- |
-| Province id in 9 bits (max 511) | 16-bit id | About 1,500 provinces |
-| Distance fields (coast, borders) computed in the browser at load | Baked offline into a texture | 6 million cells: the chamfer and blur would take seconds |
-| Names and rivers painted into one 4096 px overlay texture | Drawn each frame on a 2D canvas over the map, only for what is on screen | One texture cannot stay sharp from world view to province view |
-| Projection centred on Warsaw, map units fixed | Plate carrée, from `scenario.json` | One place for every constant |
-| Moves are straight lines | Routes along the province graph | Straight lines cross seas |
-| 15 nations, hard-coded in `world.js` | `nations.json` | Data, not code |
+| 9-bit province id (max 511) | 16-bit id | About 1,500 provinces |
+| Coast and border distances computed at load | Baked into a texture | 6 million cells would take seconds |
+| Names and rivers painted into one 4096 px texture | 2D canvas over the map, redrawn on camera change | One texture cannot stay sharp from world to province zoom |
+| Projection centred on Warsaw | Plate carrée, constants in `scenario.json` | One place for every constant |
+| Moves are straight lines | Routes on the province graph | Straight lines cross seas |
+| 15 nations hard-coded in `world.js` | `nations.json` | Data, not code |
 
-## 3. Map specification
+## 4. Map specification
 
-- **Projection:** plate carrée (equirectangular, x = longitude, z = −latitude). Central meridian 11° E, so the left and right edge falls at 169° W, in the Bering Strait. Latitudes 78° N to 56° S (no Antarctica). No east-west wrap in the demo; the camera clamps at the edges.
-- **Grid:** 4096 x 1536 cells, about 0.088° per cell (around 10 km at the equator). Keep this in `scenario.json` (`cols`, `rows`, `lon0`, `lat_top`, `lat_bottom`) and read it everywhere; no constants in code.
-- **Map units:** 1 unit = 0.1°, so the world is 3600 x 1340 units. Unit and camera sizes are tuned once for this in task T5.
-- **Baked files** in `data/scenarios/world1936/`, all lossless WebP, no alpha channel (alpha breaks exact values on some browsers):
-  - `world1936.ids.webp`: R and G = province id + 1 (0 = sea or lake), B = signed coast distance (128 = coast, step 1 = half a cell, clamped).
-  - `world1936.height.webp`: R and G = height in metres + 500 (16 bits), B = distance to a nation border (0 to 255, half-cell steps, clamped).
-  - `world1936.json`: `provinces` as `[name, nationIndex, x, z, isSeat, terrainClass]`, `adjacency` as an array of neighbour id arrays (land neighbours only, plus listed straits), `rivers` as `[scalerank, width, [x, z, ...]]`, `labels` (nation label anchors and sizes).
-  - Province border distance is cheap to work out in the shader from neighbouring ids, so it is not baked.
-- **Size target:** under 12 MB for all world data. Check with `ls -l` in the task, never by opening the files.
-- **Provinces:** seats are towns from Natural Earth populated places (`ne_10m_populated_places`), picked by population rank so that land gets roughly one seat per 40,000 km², with at least one seat per selectable nation and at most about 1,600 in all. Each nation's cells go to the nearest seat of the same nation (same as the Poland bake). Deserts, tundra and jungle get bigger provinces automatically because they have fewer towns.
-- **Names:** 1936 names. Use the town's modern name unless `data/scenarios/world1936/src/names1936.csv` overrides it. Seed that file with the obvious ones: Königsberg, Danzig, Breslau, Stettin, Lwów, Wilno, Stalingrad, Leningrad, Peiping, Mukden, Hsinking (the Manchukuo capital, today's Changchun), Batavia, Saigon, Bombay, Madras, Calcutta, Léopoldville, Elisabethville, Salisbury and Lourenço Marques. Some stay as they are: Istanbul (official since 1930), Iran (renamed from Persia in 1935) and Siam (renamed Thailand only in 1939).
-
-## 4. Nations in 1936
-
-`data/scenarios/world1936/nations.json`, one entry per nation: `id` (three letters), `name`, `long`, `color`, `capital` `[lon, lat]`, `kind` (`sovereign`, `dominion`, `puppet`, `colony`, `mandate`, `protectorate`, `condominium`), `ruler` (id, for the non-selectable kinds), `selectable` (true for sovereign, dominion and puppet). Colours: muted, distinct neighbours, the Poland slice colours kept for its 15 nations.
-
-Selectable (about 75):
-
-- **Europe:** United Kingdom, Irish Free State, France, Belgium, Netherlands, Luxembourg, Switzerland, German Reich, Austria, Czechoslovakia, Poland, Free City of Danzig, Lithuania, Latvia, Estonia, Finland, Sweden, Norway, Denmark, Iceland, Spain (the Republic; the civil war starts in July), Portugal, Italy, Hungary, Romania, Yugoslavia, Bulgaria, Albania, Greece, Turkey, Soviet Union.
-- **Middle East and Africa:** Egypt, Iraq, Iran, Saudi Arabia, Yemen, Muscat and Oman, Afghanistan, Ethiopia (at war with Italy since October 1935), Liberia, Union of South Africa.
-- **Asia and the Pacific:** Japan, Manchukuo, Republic of China, Mongolia, Tannu Tuva, Tibet (de facto), Nepal, Bhutan, Siam, Australia, New Zealand.
-- **Americas:** United States, Canada, Mexico, Guatemala, Honduras, El Salvador, Nicaragua, Costa Rica, Panama, Cuba, Haiti, Dominican Republic, Colombia, Venezuela, Ecuador, Peru, Bolivia, Paraguay, Chile, Argentina, Uruguay, Brazil.
-- Micro-states (Andorra, Liechtenstein, Monaco, San Marino, Vatican) are not on a 10 km grid; leave them out.
-
-Not selectable, coloured by ruler: British India (with today's Pakistan, Bangladesh and Burma), Ceylon, Malaya, Hong Kong, Newfoundland, Palestine, Transjordan, French Syria and Lebanon (with Hatay), French Indochina, the Dutch East Indies (with western New Guinea), Portuguese Timor, the Philippine Commonwealth (USA), Korea, Taiwan and Karafuto (Japan), the South Seas Mandate, Libya, Eritrea and Italian Somaliland, Anglo-Egyptian Sudan, South West Africa (South Africa), Greenland, and every African, Caribbean, Pacific and South American colony.
+- **Projection:** plate carrée (x = longitude, z = −latitude), central meridian 11° E so the edge falls in the Bering Strait. Latitudes 78° N to 56° S. No wrap; the camera clamps at the edges.
+- **Grid:** 4096 x 1536 cells, about 0.088° per cell (10 km at the equator), in `scenario.json` as `cols`, `rows`, `lon0`, `lat_top`, `lat_bottom`. No constants in code.
+- **Map units:** 1 unit = 0.1°, so the world is 3600 x 1340 units.
+- **Baked files** in `data/scenarios/world1936/`, lossless WebP without alpha:
+  - `world1936.ids.webp`: R and G = province id + 1 (0 = water), B = signed coast distance (128 = coast, step = half a cell).
+  - `world1936.height.webp`: R and G = height in metres + 500, B = distance to a nation border (half-cell steps, clamped at 255).
+  - `world1936.json`: `provinces` as `[name, nationIndex, x, z, isSeat, terrainClass]`, `adjacency` (land neighbours plus straits), `rivers` as `[scalerank, width, [x, z, ...]]`, `labels` (nation label anchor and size).
+- **Size:** under 12 MB for all world data. Check with `ls -l`, never by opening files.
+- **Provinces:** seats from Natural Earth `ne_10m_populated_places` by population rank, roughly one per 40,000 km² of land, at least one per selectable nation, at most 1,600. Cells go to the nearest seat of the same nation.
+- **Names:** modern town names unless `src/names1936.csv` overrides: Königsberg, Danzig, Breslau, Stettin, Lwów, Wilno, Stalingrad, Leningrad, Peiping, Mukden, Hsinking, Batavia, Saigon, Bombay, Madras, Calcutta, Léopoldville, Elisabethville, Salisbury, Lourenço Marques. Istanbul, Iran and Siam stay as they are.
 
 ## 5. 1936 borders
 
-**Method:** start from Natural Earth 10m countries, then admin-1 regions (states, provinces, oblasts), then hand-drawn polygons. Three source files, all small text, all in `data/scenarios/world1936/src/`:
+**Method:** Natural Earth 10m countries, then admin-1 regions, then hand-drawn polygons, from three small text sources in `data/scenarios/world1936/src/`:
 
-1. `owners.csv`: `ne_admin0_iso, nation_id`. The key is Natural Earth v5.1.2 `ADM0_A3`, which also identifies features without an ISO 3166 code. Most of the world is one line per modern country (Kenya → `KEN` with `GBR` as ruler). Antarctica is explicitly excluded.
-2. `admin1-overrides.csv`: `ne_admin1_code, nation_id, note`. Use Natural Earth `adm1_code`, with `iso_3166_2` as a fallback where it names one region. For whole regions that changed hands (Kaliningrad → German Reich, western Ukraine and Belarus oblasts → Poland, Vilnius → Poland, Moldova and Chernivtsi → Romania, Zakarpattia → Czechoslovakia, Hatay → Syria (France), Korea → Japan, Heilongjiang, Jilin, Liaoning → Manchukuo, Tuva → Tannu Tuva, Xizang → Tibet).
-3. `borders/*.geojson`: hand-drawn polygons that override everything else, one file per change, each with a `source` property naming the period map consulted. Reuse the Poland bake's Corridor, Danzig, Wilno and Riga lines. New ones:
-   - Finland's 1920 border: Karelian Isthmus, Ladoga Karelia, Petsamo.
-   - Estonia's Petseri and Latvia's Abrene.
-   - Romania's Budjak (south of Bessarabia) and Southern Dobruja.
-   - Italy's Istria, Fiume and Zara; the Dodecanese.
-   - Karafuto (Sakhalin south of 50° N) and the Kurils to Japan.
-   - Manchukuo's Jehol and Hulunbuir; Kwantung to Japan.
-   - Germany's 1936 western and southern lines where today's differ (Eupen-Malmedy is Belgian, Saar is German since 1935, Sudetes are Czechoslovak, Austria is separate).
-   - Morocco's French and Spanish zones and Tangier; Ifni; British and Italian Somaliland; the Cameroons and Togolands split French and British.
-   - Aden and its protectorate apart from Yemen; Kuwait, Bahrain, Qatar and the Trucial States as British protectorates.
-   - Gran Chaco and Ecuador-Peru: use today's lines and mark them approximate in `SOURCES.md` (both were disputed in 1936).
+1. `owners.csv`: `adm0_a3, nation_id`, keyed on Natural Earth v5.1.2 `ADM0_A3`. One line per modern country (Kenya → `GBR` as ruler). Antarctica excluded.
+2. `admin1-overrides.csv`: `adm1_code, nation_id, note` for whole regions: Kaliningrad → Germany; western Ukraine and Belarus oblasts and Vilnius → Poland; Moldova and Chernivtsi → Romania; Zakarpattia → Czechoslovakia; Hatay → French Syria; Korea → Japan; Heilongjiang, Jilin, Liaoning → Manchukuo; Tuva → Tannu Tuva; Xizang → Tibet.
+3. `borders/*.geojson`: hand-drawn overrides, one file per change, each with a `source` property naming the period map consulted. Applied in file-name order. Reuse the Poland bake's Corridor, Danzig, Wilno and Riga lines. New: Finland's 1920 border (Karelian Isthmus, Ladoga Karelia, Petsamo); Petseri and Abrene; Budjak and Southern Dobruja; Istria, Fiume, Zara and the Dodecanese; Karafuto and the Kurils; Jehol, Hulunbuir and Kwantung; Eupen-Malmedy, Saar, Sudetes, separate Austria; the Moroccan zones, Tangier and Ifni; British and Italian Somaliland; the Cameroons and Togolands; Aden and the Gulf protectorates; Gran Chaco and Ecuador-Peru as today's lines, marked approximate.
 
-**Overlay order:** read the numbered GeoJSON files in lexical order and each feature in file order. Use `properties.admin0` to clip to the original Natural Earth land ownership and optional `properties.from` to restrict the currently assigned nation. `outside: true` applies the feature outside its polygon within that clip. Features with null geometry document a retained baseline.
+**Rights:** Natural Earth is public domain; Terrain Tiles need the attribution in `data/SOURCES.md`. Never import geometry from historical-basemaps (GPL-3.0) or CShapes (non-commercial); they may be looked at as a cross-check only, like Wikipedia maps. Hand-drawn polygons are original work. Unclear terms go to Vincent before use, following the rights review sheet convention.
 
-**Rights:** Natural Earth is public domain and Terrain Tiles need the attribution already in `data/SOURCES.md`. Do **not** import geometry from historical border datasets: aourednik/historical-basemaps is GPL-3.0 and CShapes 2.0 is non-commercial, so neither fits CC BY 4.0 base data. They may be opened side by side as a visual cross-check only. Hand-drawn polygons are original work. Wikipedia and Wikimedia maps are for reading only, too. Anything with unclear terms goes to Vincent for review before it is used.
+**Accuracy:** readable at the 10 km grid. Every approximation is listed in `data/SOURCES.md` with a neutral note.
 
-**Accuracy:** good enough to read correctly at the 10 km grid. Every approximation goes in `data/SOURCES.md`. Contested or sensitive borders get a neutral note there, not an opinion.
+## 6. Nations in 1936
 
-## 6. Engine changes
+`data/scenarios/world1936/nations.json`: `id` (three letters), `name`, `color`, `capital` `[lon, lat]`, `kind` (`sovereign`, `dominion`, `puppet`, `colony`, `mandate`, `protectorate`, `condominium`), `ruler` (for non-selectable kinds), `selectable`, `continent`. Muted, distinct neighbouring colours; the Poland slice keeps its 15 colours.
 
-Build the demo as a static, buildless folder `web/` (plain ES modules, three.js r169 vendored under MIT with its licence file, no npm at runtime). One `index.html`, a `?scenario=world1936` parameter (default) and `?scenario=poland1936` still working. The experience homepage links both demos.
+Selectable:
 
-- `world.js`: read `scenario.json` for the projection and grid; decode the two textures with `createImageBitmap(..., {colorSpaceConversion: 'none', premultiplyAlpha: 'none'})`; 16-bit ids; no distance transforms at load.
-- `map.js`: take the coast and nation border distance from the textures; province borders from a neighbour-id test in the shader; a colony shade (ruler colour mixed 35% towards paper); a plane of about 1,024 x 384 segments, or two levels of detail if frame time is above 16 ms on the test machine.
-- `labels.js` (new, replaces the label and river half of `overlay.js`): a 2D canvas over the WebGL canvas, redrawn on camera change only. Nation names scale with the nation's size and fade out at province zoom; province seats appear from mid zoom; rivers by Natural Earth scalerank (big rivers at world zoom, all at province zoom). Cull to the screen.
-- `units.js`: original counters (a flat plate in the nation's colour with a NATO-style symbol for infantry, armour or mechanised and the strength number), drawn on a small canvas texture. No 3D models. Icons from game-icons.net are fine if credited (CC BY 3.0).
-- `route.js` (new): A* over the province adjacency graph from the province under the army to the target province, then a straight hop to the exact click point. Straits listed in `scenario.json` (Dover, Øresund, Bosporus, Gibraltar, Messina, Kerch, Bab-el-Mandeb, Malacca, Tsugaru, Bering) count as land links. No route: show "No land route" and do nothing.
-- `picker.js` (new): the opening screen. Selectable nations grouped by continent, each as a colour swatch and name, plus a search box. Picking sets the player nation, closes the picker and flies the camera to the capital. A small "Change nation" button reopens it.
-- `main.js`: keep the camera, input, selection and box select from the slice; drop Engage, sound and the PSD hooks; only the player's armies can be ordered.
+- **Europe:** United Kingdom, Irish Free State, France, Belgium, Netherlands, Luxembourg, Switzerland, German Reich, Austria, Czechoslovakia, Poland, Free City of Danzig, Lithuania, Latvia, Estonia, Finland, Sweden, Norway, Denmark, Iceland, Spain, Portugal, Italy, Hungary, Romania, Yugoslavia, Bulgaria, Albania, Greece, Turkey, Soviet Union.
+- **Middle East and Africa:** Egypt, Iraq, Iran, Saudi Arabia, Yemen, Muscat and Oman, Afghanistan, Ethiopia, Liberia, Union of South Africa.
+- **Asia and the Pacific:** Japan, Manchukuo, Republic of China, Mongolia, Tannu Tuva, Tibet, Nepal, Bhutan, Siam, Australia, New Zealand.
+- **Americas:** United States, Canada, Mexico, Guatemala, Honduras, El Salvador, Nicaragua, Costa Rica, Panama, Cuba, Haiti, Dominican Republic, Colombia, Venezuela, Ecuador, Peru, Bolivia, Paraguay, Chile, Argentina, Uruguay, Brazil.
+- Micro-states are left out.
 
-## 7. Armies at the start
+Not selectable, coloured by ruler: British India (with Burma), Ceylon, Malaya, Hong Kong, Newfoundland, Palestine, Transjordan, French Syria and Lebanon, French Indochina, the Dutch East Indies, Portuguese Timor, the Philippines (USA), Korea, Taiwan and Karafuto (Japan), the South Seas Mandate, Libya, Eritrea, Italian Somaliland, Anglo-Egyptian Sudan, South West Africa, Greenland, and every other colony.
 
-`data/scenarios/world1936/units.json`: `[name, nationId, kind, lon, lat, strength]`. Generate it with `tools/make-units-1936.cjs` from a short table of army sizes. Six counters for the great powers (UK, France, Germany, Italy, USSR, Japan, USA), four for the middle powers (Poland, Czechoslovakia, Romania, Yugoslavia, Spain, Turkey, China, Brazil, Argentina), two for the rest, one for the smallest. Place them at the capital and the largest towns of the nation, with period-plausible names (for example "Western Military District", "1st Army", "Northern Group"). Strength numbers are illustrative only and should be marked as such in the data file.
+## 7. Engine
 
-## 8. Checks
+A static, buildless folder `web/`: plain ES modules, three.js r169 vendored with its licence, no npm at runtime. `index.html?scenario=world1936` (default) and `?scenario=poland1936` both work.
 
-- `tools/check.mjs` starts in T1 as a Poland smoke check. Run it with Playwright and its Chromium installed as local test tools. T9 extends it to the following world checks (headless, muted, 1280 x 720, device scale 1): no console errors; it picks Poland, then Japan, then Brazil and the camera reaches each capital; it orders one army across a land border and it arrives; it orders an army into the sea and gets "No land route"; frame time is under 16 ms at world zoom and province zoom. Prints a JSON summary of a few lines. Saves screenshots to a scratch folder, not the repository.
-- `tools/check-data.cjs`: every province has a nation, every selectable nation has at least one province, one army and a capital on land, every adjacency is two-way, `nations.json` ids are unique, total data under 12 MB.
-- Accuracy screenshots (task T9): Central Europe, the Baltic and Finland, the Balkans, the Middle East, East Asia, Africa, South America. Compared against the list in section 5.
+- `world.js`: projection and grid from `scenario.json`; decode textures with `createImageBitmap(..., {colorSpaceConversion: 'none', premultiplyAlpha: 'none'})`; 16-bit ids; no distance work at load.
+- `map.js`: coast and nation-border distance from textures; province borders by a neighbour-id test in the shader; colony shade (ruler colour 35% towards paper).
+- `labels.js`: 2D canvas over WebGL, redrawn on camera change, culled to the screen. Nation names scale with size and fade at province zoom; seats from mid zoom; rivers by scalerank.
+- `units.js`: flat counters in the nation colour with a NATO-style symbol and a strength number, drawn to a small canvas texture.
+- `route.js`: A* over province adjacency, then a straight hop to the click point. Straits from `scenario.json` (Dover, Øresund, Bosporus, Gibraltar, Messina, Kerch, Bab-el-Mandeb, Malacca, Tsugaru, Bering) count as land.
+- `picker.js`: opening screen, nations grouped by continent with swatch and name, plus search. Picking flies to the capital. A "Change nation" button reopens it.
+- `main.js`: camera, input, selection and box select from the slice; only the player's armies take orders.
 
-## 9. Tasks
+**Look:** Oswald for headings, Barlow for body text. No eyebrow or kicker text above headings anywhere.
 
-One pull request each, in this order. "Reads" lists the only files to open. Data tasks suit ChatGPT or Codex; engine and shader tasks suit Claude.
+## 8. Armies
+
+`data/scenarios/world1936/units.json`: `[name, nationId, kind, lon, lat, strength]`, generated by `tools/make-units-1936.cjs` from a short size table. Six counters for the great powers (UK, France, Germany, Italy, USSR, Japan, USA), four for middle powers (Poland, Czechoslovakia, Romania, Yugoslavia, Spain, Turkey, China, Brazil, Argentina), two for the rest, one for the smallest. At the capital and the largest towns, with plausible names ("1st Army", "Northern Group"). Strengths are illustrative and marked so in the file.
+
+## 9. Deployment
+
+Build stays in open-gsg; the demo is published as a static copy on vincentdenil.com at `/projects/open-gsg/world1936/`, linked from `/projects/` and carrying `<meta name="robots" content="noindex">` and `<meta name="seo_hidden" content="true">`, per the site's rules. A small copy script in open-gsg (`tools/publish-site.sh`) copies `web/` and the scenario data into a vincentdenil-site checkout; the site PR does the rest. GitHub Pages for open-gsg stays off.
+
+## 10. Checks
+
+- `tools/check-data.cjs`: every province has a nation; every selectable nation has a province, an army and a capital on land; adjacency is two-way; ids unique; data under 12 MB. Prints a few lines.
+- `tools/check.mjs`: Playwright, headless, muted, 1280 x 720. No console errors; picks Poland, Japan and Brazil and reaches each capital; one army crosses a land border and arrives; a sea order gets "No land route"; frame time under 16 ms at world and province zoom. Prints a short JSON summary. Screenshots go to a scratch folder.
+
+## 11. Tasks
+
+One pull request each, in order. Each is sized for one session on a $20 plan: under about 300 changed lines of hand-written code (copied files, data rows and deletions don't count), and only the "Reads" files are opened. All code tasks go to Claude Code (Sonnet is enough unless the task says otherwise). ChatGPT can be used as a chat for cheap fact checks, such as a list of 1936 place names, pasted into the task by Vincent; it does not write to the repository.
 
 | # | Task | Reads | Writes | Done when |
 | --- | --- | --- | --- | --- |
-| T1 | Port the Poland engine to `web/`, with counters instead of models and nothing from section 2's leave-behind list | the five vdn-ww2044 `js/` files, `scenario.json` | `web/`, `web/vendor/`, `tools/check.mjs` | Poland demo runs from `web/`, `check.mjs` passes for Poland |
-| T2 | `nations.json` for 1936 | sections 4 and 5 | `data/scenarios/world1936/nations.json` | About 75 selectable entries plus rulers' colonies; `check-data.cjs` part for nations passes |
-| T3 | Ownership tables | sections 4 and 5, Natural Earth attribute lists (print the columns only, never whole GeoJSON) | `src/owners.csv`, `src/admin1-overrides.csv`, `src/names1936.csv` | Every Natural Earth country has an owner |
-| T4 | Hand-drawn 1936 borders | section 5, the Poland bake's frontier block | `src/borders/*.geojson`, `data/SOURCES.md` | Every item in the section 5 list has a file with a `source` |
-| T5 | World bake | `tools/bake-poland1936.cjs`, sections 3 and 5 | `tools/bake-world1936.cjs`, the four baked files | Bake runs in under ten minutes; `check-data.cjs` passes; sizes under target |
-| T6 | Engine to world scale: projection, 16-bit ids, baked distances, shader province borders, camera limits, colony shade | `web/js/world.js`, `web/js/map.js`, `web/js/main.js` | same | World map renders, 60 frames per second at world zoom |
-| T7 | Labels and rivers layer | `web/js/overlay.js`, section 6 | `web/js/labels.js` | Names readable at every zoom, no overlap at world zoom |
-| T8 | Nation picker and fly-to | section 6 | `web/js/picker.js`, `web/index.html` | Picking any selectable nation works |
-| T9 | Armies, routes and the full check | sections 6 to 8 | `units.json`, `tools/make-units-1936.cjs`, `web/js/route.js`, `tools/check.mjs` | Every check in section 8 passes; accuracy screenshots reviewed, fixes go back to T3 or T4 files |
-| T10 | Publish the world demo | GitHub Pages workflow and experience homepage | OpenGSG experience homepage | World 1936 is linked from the homepage and opens on GitHub Pages |
+| D0 | Archive and remove the Codex work (section 2.3) | section 2 | tags; deletions; `README.md`, `docs/PLAN.md`, `data/SOURCES.md` restored | `main` holds only the files listed as kept, plus this plan; tags exist |
+| E1 | Copy the Poland engine into `web/` with `cp`, then strip the leave-behind list | the five vdn-ww2044 `js/` files, `index.html` | `web/` | Poland opens from `web/?scenario=poland1936` with no audio, models or Engage |
+| E2 | Flat counters instead of models | `web/js/units.js` | `web/js/units.js` | Poland armies show as counters and still move |
+| E3 | `tools/check.mjs`, Poland smoke check | section 10, `web/js/main.js` | `tools/check.mjs` | Passes on Poland |
+| N1 | `nations.json` | section 6 | `nations.json` | About 75 selectable plus colonies; unique ids |
+| N2 | `owners.csv` | section 5, Natural Earth `ADM0_A3` column printed by a one-line script | `src/owners.csv` | Every Natural Earth country has an owner |
+| N3 | `admin1-overrides.csv` and `names1936.csv` | section 5, admin-1 codes printed for the named countries only | both files | Every region in section 5 is listed |
+| N4 | Hand-drawn borders, Europe | section 5, the Poland bake's frontier block | `src/borders/0*.geojson`, `SOURCES.md` | Each European item has a file with `source` |
+| N5 | Hand-drawn borders, rest of the world | section 5 | `src/borders/1*.geojson`, `SOURCES.md` | Each remaining item has a file with `source` |
+| B1 | Bake part 1: ownership raster and `check-data.cjs` | `tools/bake-poland1936.cjs`, sections 4 and 5 | `tools/bake-world1936.cjs`, `tools/check-data.cjs` | Every land cell has a nation; prints a per-nation cell count |
+| B2 | Bake part 2: seats, provinces, adjacency, straits | B1 script | same | Province count 1,200 to 1,600; `check-data.cjs` passes |
+| B3 | Bake part 3: height, distances, rivers, labels; write the four files | B2 script, section 4 | same, baked files | Under 12 MB; bake under ten minutes |
+| E4 | World scale: `scenario.json` projection, 16-bit ids, baked distances, camera clamps (Opus) | `world.js`, `map.js`, `main.js` | same | World renders at 60 fps at world zoom; Poland still works |
+| E5 | Shader province borders and colony shade (Opus) | `map.js` | `map.js` | Borders read at province zoom; colonies lighter |
+| E6 | `labels.js` and rivers | `overlay.js`, section 7 | `labels.js`, remove `overlay.js` | Names readable at every zoom, no overlap at world zoom |
+| E7 | Nation picker and fly-to | section 7, `index.html` | `picker.js`, `index.html` | Any selectable nation can be picked |
+| E8 | `units.json` and `make-units-1936.cjs` | section 8 | both | Every selectable nation has an army |
+| E9 | `route.js`, orders and "No land route" | section 7, `main.js` | `route.js`, `main.js` | Army crosses a border; sea order refused |
+| C1 | World checks in `check.mjs`, accuracy screenshots | section 10 | `tools/check.mjs` | All checks pass; screenshots of seven regions reviewed by Vincent, fixes go to N2 to N5 files |
+| P1 | Publish on vincentdenil.com | section 9 | `tools/publish-site.sh`; site PR | Linked from `/projects/`, `noindex` set, opens on the live site |
 
-T2, T3 and T4 can run in parallel with T1. T5 needs T2 to T4. T6 needs T1 and T5.
+Parallel: D0 first. Then E1 to E3 and N1 to N5 can run side by side. B1 needs N1 and N2; B3 needs N3 to N5. E4 needs E1 and B3.
 
-## 10. Working rules for agents
+## 12. Working rules for agents
 
-- **Spend tokens on decisions, not on bytes.** Never open WebP, PNG, GeoJSON, baked JSON or vendored files. Inspect them with a script that prints counts, sizes, a few sample rows or one property list.
-- Downloads (Natural Earth, Terrain Tiles) go to a scratch folder outside the repository and are listed in the bake script's header with their URLs. Only baked outputs are committed.
-- Plain JavaScript, no frameworks, no build step, no new runtime dependencies. Bake tools may use `pngjs` and Node's standard library.
-- Keep each file under about 400 lines. Comment the why, not the what.
-- Before opening a PR, run `tools/check-data.cjs` and, from T1 on, `tools/check.mjs`. Paste their summaries in the PR description.
-- Fonts: Oswald for headings, Barlow for body text, from Google Fonts. No antique serifs.
-- Anything with unclear rights (an image, a font, a dataset) is not committed. List it in the PR for Vincent to clear.
-- Update this plan when a decision changes, in the same PR.
+- Spend tokens on decisions, not bytes. Never open WebP, PNG, GeoJSON, baked JSON or vendored files; inspect them with a script that prints counts or a few rows.
+- Copy files with `cp` and then edit, rather than retyping them.
+- Never read anything under the `archive/codex-*` tags.
+- Downloads go to a scratch folder outside the repository; the bake script header lists their URLs. Commit only baked outputs.
+- Plain JavaScript, no frameworks, no build step, no new runtime dependencies. Bake tools may use `pngjs` and Node's standard library. Files under about 400 lines.
+- Before opening a PR, run `check-data.cjs` and `check.mjs` once they exist, and paste their summaries.
+- Unclear rights: don't commit, list it in the PR for Vincent.
+- Update this plan in the same PR when a decision changes.
 
-## 11. Open decisions for Vincent
+## 13. Open decisions for Vincent
 
-1. **Hosting (decided):** use this repository’s GitHub Pages site for now. The experience homepage links to the playable demos and the game design document. A separate domain or link from vincentdenil.com can be considered later.
-2. **Grid size:** 4096 x 1536 keeps the download small but makes Poland coarser than in the slice. Doubling it to 8192 x 3072 means tiled textures and about four times the data. Start small; decide after T6.
-3. **Colonies:** not selectable in the demo. Making them selectable later is a data change (`selectable: true`), not an engine change.
+1. **Deprecation method:** archive tag and removal (recommended, section 2.3) or a `deprecated/` folder.
+2. **Hosting:** vincentdenil.com `/projects/open-gsg/world1936/` (recommended, matches the project brief) or re-enable GitHub Pages later with a new workflow.
+3. **Public history:** whether the WW2044 material Codex pushed should be purged from history. Not part of this plan.
+4. **Grid size:** 4096 x 1536 makes Poland coarser than the slice. Doubling means tiled textures and four times the data. Decide after E4.
